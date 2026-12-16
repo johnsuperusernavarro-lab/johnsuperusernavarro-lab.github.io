@@ -59,8 +59,9 @@ section{padding:96px 0}
 .browser img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
 .ex-badge{position:absolute;top:8px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--pill);background:rgba(29,29,31,.88);color:#FFD60A;font-size:12px;font-weight:600;letter-spacing:.04em}
 .ex-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#FFD60A}
-.demos{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
-@media(max-width:900px){.demos{grid-template-columns:1fr}}
+.demos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.demos{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.demos{grid-template-columns:1fr}}
 .demo-card{position:relative}
 .demo-card h3{font-size:22px;margin:20px 0 6px}
 .demo-card p{margin:0 0 12px;color:var(--text-2)}
@@ -174,6 +175,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <h3>El programa con el que vende su equipo</h3>
         <p>Arma la proforma en minutos, la envía por WhatsApp o en PDF y avisa a quién hay que volver a escribir.</p>
         <a class="link-more" href="demo/metricaec/cotizador.html">Abrir el cotizador de ejemplo</a>
+      </div>
+      <div class="demo-card reveal">
+        <span class="ex-badge">EJEMPLO</span>
+        <a class="browser" href="demo/metricaec/contable.html">
+          <div class="bar"><i></i><i></i><i></i><span class="url">metricaec · contable</span></div>
+          <img src="img/demo-contable.jpg" alt="Captura del programa contable de ejemplo de MétricaEC" loading="lazy">
+        </a>
+        <h3>El programa a medida para administrar</h3>
+        <p>Facturas, cobros y gastos que se contabilizan solos, con el estado de resultados y el IVA del mes al día.</p>
+        <a class="link-more" href="demo/metricaec/contable.html">Abrir el programa de ejemplo</a>
       </div>
     </div>
 
