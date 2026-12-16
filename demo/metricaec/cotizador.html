@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MétricaEC · Cotizador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../estilo.css">
+<style>
+body{background:var(--surface-2)}
+/* ---------- cabecera de aplicación ---------- */
+header.app{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+header.app .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand small{font-weight:500;color:var(--text-3);font-size:14px;margin-left:2px}
+nav.tabs{display:flex}
+nav.tabs .seg button{padding:7px 16px}
+.badge{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:600;text-align:center}
+@media(max-width:760px){
+  header.app{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  nav.tabs .seg{display:flex;width:100%;background:none;padding:0}
+  nav.tabs .seg button{flex:1;padding:10px 4px;font-size:13px}
+  nav.tabs .seg button.on{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+  main{padding-bottom:96px}
+  .toast{bottom:90px}
+}
+main{padding:28px 0 64px}
+.page-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.page-h h1{font-size:clamp(30px,4vw,40px)}
+.page-h p{margin:6px 0 0}
+.block{padding:22px}
+.block h3{font-size:19px;letter-spacing:-.015em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.empty{text-align:center;padding:40px 16px;color:var(--text-2)}
+.empty .ic{width:56px;height:56px;margin:0 auto 12px;border-radius:16px;background:var(--accent-soft);display:grid;place-items:center}
+.empty .ic svg{width:30px;stroke:var(--accent)}
+
+/* ---------- cotizar ---------- */
+.cz{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.side{position:sticky;top:84px;display:grid;gap:16px}
+@media(max-width:920px){.cz{grid-template-columns:1fr}.side{position:static}}
+.cli-box{position:relative}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);border:1px solid var(--line);max-height:280px;overflow:auto;padding:6px}
+.sug button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
+.sug button:hover{background:var(--surface-2)}
+.cli-sel{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--accent-soft)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.line{display:grid;grid-template-columns:72px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.line:first-child{border-top:0;padding-top:6px}
+.thumb{width:72px;height:72px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;padding:6px}
+.thumb img{max-height:100%;object-fit:contain;mix-blend-mode:multiply}
+.thumb svg{width:36px;stroke:var(--text-3)}
+.line .nm{font-weight:600;line-height:1.3}
+.line .ds{font-size:13px;color:var(--text-2);margin-top:2px}
+.line .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.line .ctl .in{width:96px;min-height:38px;padding:6px 10px}
+.line .lt{margin-left:auto;font-weight:600;font-size:17px}
+.qty{display:inline-flex;align-items:center;background:var(--surface-2);border-radius:var(--pill);height:38px}
+.qty button{width:34px;height:38px;border:0;background:none;cursor:pointer;font-size:18px;color:var(--text-2)}
+.qty input{width:40px;border:0;background:none;text-align:center;font-weight:600}
+.qty input:focus{outline:none}
+.bd{margin-top:10px;font-size:13px;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.bd div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.tot div{display:flex;justify-content:space-between;padding:5px 0}
+.tot .big{font-size:26px;font-weight:700;letter-spacing:-.02em;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+details.cond summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.cond summary::-webkit-details-marker{display:none}
+details.cond summary::after{content:"›";font-size:22px;color:var(--text-3);transition:transform .2s}
+details.cond[open] summary::after{transform:rotate(90deg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.inbox{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;background:var(--mint);color:var(--mint-ink);margin-bottom:18px}
+.inbox strong{color:var(--text)}
+.adapt{padding:20px;border-radius:var(--radius);background:linear-gradient(160deg,var(--lavender),var(--sky))}
+.adapt p{margin:6px 0 14px;font-size:14px;color:var(--text-2)}
+
+/* ---------- catálogo ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:18px}
+.prod{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.prod .ph{aspect-ratio:4/3;background:var(--surface-2);display:grid;place-items:center;padding:14px}
+.prod .ph img{max-height:100%;object-fit:contain;mix-blend-mode:multiply}
+.prod .ph svg{width:54px;stroke:var(--text-3)}
+.prod .bx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.prod .bx strong{font-size:15px;line-height:1.3}
+.prod .ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+
+/* ---------- configurador ---------- */
+.cfg{display:grid;grid-template-columns:1fr 320px;gap:24px}
+@media(max-width:760px){.cfg{grid-template-columns:1fr}}
+.q{margin-bottom:22px}
+.q > .f{font-size:15px;font-weight:600;color:var(--text);margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.ex-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.ex-row .t{flex:1}
+.ex-row .t span{display:block;font-size:13px;color:var(--text-2)}
+.ex-row .p{font-size:13px;color:var(--text-2);white-space:nowrap}
+.res{background:#fff;border-radius:18px;border:1px solid var(--line);padding:20px;position:sticky;top:76px}
+.res .read{font-size:36px;font-weight:700;letter-spacing:-.03em;color:var(--text);margin:2px 0 10px}
+.res .why{font-size:13px;background:var(--accent-soft);border-radius:12px;padding:12px;margin:12px 0}
+.warn-box{font-size:14px;background:var(--butter);color:var(--butter-ink);border-radius:12px;padding:10px 12px;margin-top:8px}
+.cfg-mini{display:none}
+@media(max-width:760px){
+  .cfg-mini{display:flex;position:sticky;bottom:-22px;margin:16px -22px -22px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);justify-content:space-between;align-items:center;gap:12px}
+  .cfg-mini .p{font-size:24px;font-weight:700;letter-spacing:-.02em}
+}
+
+/* ---------- listas ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:640px){.stats{grid-template-columns:1fr}}
+.stat{padding:18px 20px;border-radius:18px}
+.stat .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.list-item{display:flex;gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.list-item:first-child{border-top:0}
+.status{appearance:none;-webkit-appearance:none;border:0;border-radius:var(--pill);padding:6px 28px 6px 12px;font-size:13px;font-weight:600;cursor:pointer;background-repeat:no-repeat;background-position:right 10px center;background-size:10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23666' stroke-width='1.5'/%3E%3C/svg%3E")}
+.st-borrador{background-color:var(--surface-3);color:var(--text-2)}
+.st-enviada{background-color:var(--sky);color:var(--sky-ink)}
+.st-aceptada{background-color:var(--mint);color:var(--mint-ink)}
+.st-perdida{background-color:var(--peach);color:var(--peach-ink)}
+.today{background:var(--butter);border-color:transparent}
+footer{padding:26px 0 40px;font-size:13px;color:var(--text-3)}
+
+/* ---------- documento imprimible ---------- */
+#doc{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  body > *:not(#doc){display:none !important}
+  #doc{display:block;font-size:10.5pt;color:#1D1D1F}
+}
+.d-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #d2d2d7}
+.d-logo{display:flex;align-items:center;gap:10px;font-size:18pt;font-weight:700;letter-spacing:-.02em}
+.d-logo .brand-mark{width:34px;height:34px;font-size:16pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#doc table{width:100%;border-collapse:collapse;margin:14px 0}
+#doc th{text-align:left;padding:8px;font-size:8.5pt;color:#6e6e73;font-weight:600;border-bottom:1px solid #d2d2d7;text-transform:uppercase;letter-spacing:.04em}
+#doc td{padding:9px 8px;border-bottom:1px solid #ececf0;vertical-align:top}
+#doc td.n,#doc th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#doc .dtot{margin-left:auto;width:250px}
+#doc .dtot div{display:flex;justify-content:space-between;padding:3px 0;font-variant-numeric:tabular-nums}
+#doc .dtot .big{border-top:1px solid #1d1d1f;font-weight:700;font-size:13pt;margin-top:6px;padding-top:8px}
+#doc .dsub{font-size:8.5pt;color:#6e6e73}
+#doc .dbox{background:#f5f5f7;border-radius:10px;padding:10px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#doc .dfoot{margin-top:26px;font-size:8pt;color:#86868b;border-top:1px solid #ececf0;padding-top:8px}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="wrap">
+    <a class="brand" href="#" onclick="go('cotizar');return false"><span class="brand-mark" data-brand-initial>M</span><span data-brand>MétricaEC</span><small>Cotizador</small></a>
+    <nav class="tabs"><div class="seg" id="tabs"></div></nav>
+  </div>
+</header>
+
+<main><div class="wrap" id="app"></div></main>
+
+<footer>
+  <div class="wrap row" style="justify-content:space-between">
+    <span>Precios y clientes de ejemplo. Los datos se guardan solo en este navegador.</span>
+    <button class="btn sm outline" onclick="resetDemo()">Reiniciar la demo</button>
+  </div>
+</footer>
+
+<div id="layer"></div>
+<div id="doc"></div>
+
+<script src="comun.js"></script>
+<script>
+/* =====================================================================
+   Cotizador de ventas · demo de John Navarro
+   ===================================================================== */
+const KEY = 'metricaec-cotizador-v2';
+const STATES = {borrador:'Borrador', enviada:'Enviada', aceptada:'Aceptada', perdida:'Perdida'};
+let S, view = 'cotizar', draft = null, cfg = null, cfgEditIndex = null;
+let catFilter = {c:'', q:''}, listFilter = 'todas', condOpen = false, cliQuery = '', fromSite = false;
+
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const todayISO = () => isoLocal(new Date());
+const addDays = (iso,d) => { const t = new Date(iso+'T12:00:00'); t.setDate(t.getDate()+d); return isoLocal(t); };
+const fmtDate = iso => iso ? new Date(iso+'T12:00:00').toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'}) : '';
+const initials = s => (s||'?').split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase() || (s||'?')[0].toUpperCase();
+
+/* ---------- datos de ejemplo ---------- */
+function condDefault(){
+  return {valid:15, entrega:'10 a 15 días hábiles', pago:'50% al confirmar y 50% contra entrega', garantia:'12 meses en partes electrónicas y celdas de carga'};
+}
+function prodLine(pid, qty=1){
+  const p = PRODUCTS.find(x=>x.id===pid);
+  return {id:uid(), type:'prod', pid, name:p.n, desc:p.d, qty, price:p.p, disc:0};
+}
+function seed(){
+  const t = todayISO();
+  const clients = [
+    {id:'c1', rs:'Agroexportadora Andina S.A.',   doc:'1791234561001', tel:'0991234567', mail:'compras@andina.example', dir:'Panamericana Norte km 12, Calderón'},
+    {id:'c2', rs:'Panadería La Espiga',           doc:'1712345675001', tel:'0987654321', mail:'', dir:'Av. Eloy Alfaro y Portugal, Quito'},
+    {id:'c3', rs:'Ferretería El Tornillo',        doc:'1716549876001', tel:'0998887766', mail:'', dir:'Sangolquí, Valle de los Chillos'},
+    {id:'c4', rs:'Laboratorio Farmacéutico Vida', doc:'1003456785001', tel:'0961122334', mail:'', dir:'Ibarra'}
+  ];
+  const cfgA = {...cfgDefault('piso'), ind:'tickets', ex:{patas:true,rampa:true,instal:true,rs232:true,software:true}};
+  const cA = calcCfg(cfgA);
+  const quotes = [
+    {id:uid(), num:'COT-2026-0041', date:addDays(t,-9), cli:'c1', status:'enviada', follow:addDays(t,-1),
+     lines:[{id:uid(), type:'medida', cfg:cfgA, name:cA.name, desc:cA.desc, items:cA.items, qty:1, price:cA.total, disc:0}],
+     cond:condDefault(), note:'Pesar sacos de cacao en el despacho.'},
+    {id:uid(), num:'COT-2026-0042', date:addDays(t,-6), cli:'c2', status:'aceptada', follow:'',
+     lines:[prodLine('P01',2), prodLine('P16',2), prodLine('S01',1)], cond:condDefault(), note:''},
+    {id:uid(), num:'COT-2026-0043', date:addDays(t,-3), cli:'c3', status:'enviada', follow:t,
+     lines:[prodLine('P02',5), prodLine('P18',5)], cond:condDefault(), note:''},
+    {id:uid(), num:'COT-2026-0044', date:addDays(t,-15), cli:'c4', status:'perdida', follow:'',
+     lines:[prodLine('P08',1), prodLine('S02',1)], cond:condDefault(), note:'Compraron a otro proveedor.'}
+  ];
+  return {clients, quotes, seq:45};
+}
+function load(){
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; }
+  if(!S || !S.clients) S = seed();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function resetDemo(){
+  if(!confirm('¿Borrar los cambios y volver a los datos de ejemplo?')) return;
+  localStorage.removeItem(KEY); load(); draft = newDraft(); fromSite = false; go('cotizar'); toast('Demo reiniciada');
+}
+function newDraft(){ return {id:null, num:'', date:todayISO(), cli:null, status:'borrador', follow:'', lines:[], cond:condDefault(), note:''}; }
+const client = id => S.clients.find(c=>c.id===id);
+
+/* Pedido que el cliente armó en el sitio web: llega como borrador. */
+function importFromSite(){
+  if(!/desde=sitio/.test(location.search)) return;
+  let p; try { p = JSON.parse(localStorage.getItem('metricaec-pedido-sitio')); } catch(e){}
+  if(!p || !p.items || !p.items.length) return;
+  const name = p.name || 'Cliente del sitio web';
+  let c = S.clients.find(x => x.rs.toLowerCase() === name.toLowerCase());
+  if(!c){ c = {id:'c'+uid(), rs:name, doc:'', tel:'', mail:'', dir:''}; S.clients.push(c); save(); }
+  draft = newDraft(); draft.cli = c.id; draft.note = 'Pedido recibido desde el sitio web.';
+  draft.lines = p.items.map(i => ({id:uid(), type:i.type, pid:i.pid, cfg:i.cfg, items:i.items, name:i.name, desc:i.desc, qty:i.qty, price:i.price, disc:0}));
+  fromSite = true;
+  localStorage.removeItem('metricaec-pedido-sitio');
+  history.replaceState(null, '', location.pathname);
+}
+
+/* ---------- cálculos ---------- */
+const lineTotal = l => r2(l.qty * l.price * (1 - (l.disc||0)/100));
+function totals(q){
+  const sub = r2(q.lines.reduce((s,l)=>s+lineTotal(l),0)), iva = r2(sub*IVA);
+  return {sub, iva, total:r2(sub+iva)};
+}
+
+/* =====================================================================
+   Navegación
+   ===================================================================== */
+function pendingCount(){ const t = todayISO(); return S.quotes.filter(q=>q.status==='enviada' && q.follow && q.follow<=t).length; }
+function renderTabs(){
+  const p = pendingCount();
+  const tabs = [['cotizar','Cotizar'],['cotizaciones','Seguimiento'],['clientes','Clientes'],['catalogo','Catálogo']];
+  $('#tabs').innerHTML = tabs.map(([id,n]) =>
+    `<button class="${view===id?'on':''}" onclick="go('${id}')">${n}${id==='cotizaciones'&&p?`<span class="badge">${p}</span>`:''}</button>`).join('');
+}
+function go(v){ view = v; renderTabs(); render(); window.scrollTo(0,0); }
+function render(){
+  const app = $('#app');
+  if(view==='cotizar') app.innerHTML = vCotizar();
+  if(view==='cotizaciones') app.innerHTML = vCotizaciones();
+  if(view==='clientes') app.innerHTML = vClientes();
+  if(view==='catalogo') app.innerHTML = vCatalogo();
+}
+
+/* =====================================================================
+   Cotizar
+   ===================================================================== */
+function vCotizar(){
+  const q = draft, c = client(q.cli), t = totals(q);
+  return `
+  ${fromSite ? `<div class="inbox"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/></svg>
+    <div><strong>Llegó un pedido desde el sitio web.</strong><br>Revise los precios, complete los datos del cliente y envíele la proforma.</div></div>` : ''}
+  <div class="page-h">
+    <div><p class="eyebrow" style="margin:0">${q.num ? 'Editando ' + esc(q.num) : 'Nueva cotización'}</p><h1>Cotizar</h1></div>
+  </div>
+  <div class="cz">
+    <div style="display:grid;gap:16px">
+      <div class="card block">
+        <h3 style="margin-bottom:14px">Cliente</h3>
+        ${c ? `
+          <div class="cli-sel">
+            <div class="row" style="flex-wrap:nowrap"><span class="avatar">${esc(initials(c.rs))}</span>
+              <div><strong>${esc(c.rs)}</strong><div class="small muted num">${c.doc ? esc(c.doc) : 'Sin RUC todavía'}${c.tel?' · '+esc(c.tel):''}</div></div></div>
+            <div class="row">${!c.doc ? `<button class="btn sm" onclick="openClient('${c.id}')">Completar datos</button>` : ''}<button class="btn sm" onclick="draft.cli=null;render()">Cambiar</button></div>
+          </div>`
+        : `
+          <div class="cli-box">
+            <input class="in" id="cli-q" placeholder="Busque por nombre, RUC o teléfono" oninput="cliSearch(this.value)" autocomplete="off">
+            <div class="sug" id="cli-sug" hidden></div>
+          </div>
+          <button class="btn sm soft" style="margin-top:10px" onclick="openClient()">+ Cliente nuevo</button>`}
+      </div>
+
+      <div class="card block">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <h3>Productos</h3>
+          <div class="row">
+            <button class="btn sm outline" onclick="openCatalog()">+ Del catálogo</button>
+            <button class="btn sm primary" onclick="openCfg()">+ Balanza a medida</button>
+          </div>
+        </div>
+        ${q.lines.length ? q.lines.map(lineHTML).join('') : `
+          <div class="empty"><div class="ic">${ICON.medida}</div>
+            <strong style="color:var(--text)">Su cotización está vacía</strong><br>
+            Agregue productos del catálogo o arme una balanza a medida, con el precio calculado al instante.</div>`}
+      </div>
+
+      <div class="card block">
+        <details class="cond" ${condOpen?'open':''} ontoggle="condOpen=this.open">
+          <summary><span>Condiciones <span class="muted" style="font-weight:400">· válida ${q.cond.valid} días · ${esc(q.cond.entrega)}</span></span></summary>
+          <div class="grid2" style="margin-top:16px">
+            <div><label class="f">Validez (días)</label><input class="in" type="number" min="1" value="${q.cond.valid}" onchange="draft.cond.valid=+this.value||15;render()"></div>
+            <div><label class="f">Tiempo de entrega</label><input class="in" value="${esc(q.cond.entrega)}" onchange="draft.cond.entrega=this.value;render()"></div>
+            <div><label class="f">Forma de pago</label><input class="in" value="${esc(q.cond.pago)}" onchange="draft.cond.pago=this.value"></div>
+            <div><label class="f">Garantía</label><input class="in" value="${esc(q.cond.garantia)}" onchange="draft.cond.garantia=this.value"></div>
+          </div>
+          <label class="f" style="margin-top:14px">Nota interna (no sale en el PDF)</label>
+          <textarea class="in" rows="2" onchange="draft.note=this.value">${esc(q.note)}</textarea>
+        </details>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card block">
+        <h3 style="margin-bottom:10px">Resumen</h3>
+        <div class="tot num">
+          <div><span class="muted">Subtotal</span><span>${money(t.sub)}</span></div>
+          <div><span class="muted">IVA 15%</span><span>${money(t.iva)}</span></div>
+          <div class="big"><span>Total</span><span>${money(t.total)}</span></div>
+        </div>
+        <div style="display:grid;gap:10px;margin-top:18px">
+          <button class="btn primary" onclick="saveDraft()" ${q.lines.length?'':'disabled'}>Guardar</button>
+          <button class="btn wa" onclick="sendWA()" ${q.lines.length?'':'disabled'}>Enviar por WhatsApp</button>
+          <button class="btn outline" onclick="printQuote()" ${q.lines.length?'':'disabled'}>Descargar PDF</button>
+          ${q.num || q.lines.length ? `<button class="btn sm" style="background:none;color:var(--text-2)" onclick="if(confirm('¿Empezar una cotización en blanco?')){draft=newDraft();fromSite=false;render()}">Empezar otra</button>` : ''}
+        </div>
+        ${!c && q.lines.length ? `<p class="hint warn" style="text-align:center">Falta elegir el cliente.</p>` : ''}
+      </div>
+      <div class="adapt">
+        <strong>¿Su negocio vende otra cosa?</strong>
+        <p>Este cotizador se adapta a su catálogo y a sus reglas de precio: medidas, materiales, mano de obra.</p>
+        <a class="btn sm primary" href="${waJohnURL()}" target="_blank" rel="noopener">Quiero uno para mi negocio</a>
+      </div>
+    </aside>
+  </div>`;
+}
+function lineHTML(l, i){
+  const p = l.type==='prod' ? PRODUCTS.find(x=>x.id===l.pid) : null;
+  const thumb = l.type==='prod' ? imgTag(p?.img, p?.c) : imgTag(TIPOS[l.cfg?.tipo]?.img, 'ind');
+  return `
+  <div class="line">
+    <div class="thumb">${thumb}</div>
+    <div>
+      <div class="nm">${esc(l.name)}</div>
+      <div class="ds">${esc(l.desc)}</div>
+      ${l.type==='medida' ? `
+        <details><summary class="small" style="cursor:pointer;color:var(--accent);margin-top:6px">Ver desglose del precio</summary>
+          <div class="bd">${l.items.map(it=>`<div><span>${esc(it.n)}</span><span class="num">${money(it.p)}</span></div>`).join('')}</div></details>` : ''}
+      <div class="ctl">
+        <div><label class="f">Cantidad</label>
+          <div class="qty"><button onclick="setQty(${i},-1)" aria-label="Menos">−</button><input class="num" type="number" min="1" value="${l.qty}" onchange="setLine(${i},'qty',this.value)" aria-label="Cantidad"><button onclick="setQty(${i},1)" aria-label="Más">+</button></div></div>
+        <div><label class="f">Precio unit.</label><input class="in num" type="number" min="0" step="0.01" value="${l.price}" onchange="setLine(${i},'price',this.value)"></div>
+        <div><label class="f">Desc. %</label><input class="in num" type="number" min="0" max="100" value="${l.disc||0}" onchange="setLine(${i},'disc',this.value)" style="width:76px"></div>
+        ${l.type==='medida' ? `<button class="btn sm outline" onclick="editCfg(${i})">Editar</button>` : ''}
+        <button class="btn sm" style="background:none;color:var(--bad)" onclick="delLine(${i})">Quitar</button>
+        <span class="lt num">${money(lineTotal(l))}</span>
+      </div>
+    </div>
+  </div>`;
+}
+function setQty(i,d){ const l = draft.lines[i]; l.qty = Math.max(1,(+l.qty||1)+d); render(); }
+function setLine(i,k,v){
+  const l = draft.lines[i]; v = +v;
+  if(k==='qty') l.qty = Math.max(1, Math.round(v)||1);
+  if(k==='price') l.price = Math.max(0, v||0);
+  if(k==='disc') l.disc = Math.min(100, Math.max(0, v||0));
+  render();
+}
+function delLine(i){ draft.lines.splice(i,1); render(); }
+
+function cliSearch(v){
+  const box = $('#cli-sug'); cliQuery = v.trim(); v = cliQuery.toLowerCase();
+  if(!v){ box.hidden = true; return; }
+  const res = S.clients.filter(c => (c.rs+' '+c.doc+' '+c.tel).toLowerCase().includes(v)).slice(0,6);
+  box.innerHTML = res.map(c=>`<button onclick="pickClient('${c.id}')"><strong>${esc(c.rs)}</strong><br><span class="small muted num">${esc(c.doc)}</span></button>`).join('')
+    + `<button onclick="openClient(null, cliQuery)" style="color:var(--accent)">+ Crear «${esc(cliQuery)}» como cliente nuevo</button>`;
+  box.hidden = false;
+}
+function pickClient(id){ draft.cli = id; render(); }
+
+/* =====================================================================
+   Hojas
+   ===================================================================== */
+function sheet(title, body, wide){
+  $('#layer').innerHTML = `<div class="veil" onclick="if(event.target===this)closeSheet()"><div class="sheet ${wide?'wide':''}" role="dialog" aria-modal="true">
+    <div class="sheet-h"><h2>${title}</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">×</button></div><div class="sheet-b" id="sheet-b">${body}</div></div></div>`;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){ $('#layer').innerHTML = ''; document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
+
+/* ---------- catálogo ---------- */
+function catControls(fn){
+  return `<input class="in" id="cat-q" placeholder="Buscar producto" value="${esc(catFilter.q)}" oninput="catFilter.q=this.value;${fn}()">
+    <div class="seg" style="margin-top:12px">
+      <button class="${!catFilter.c?'on':''}" onclick="catFilter.c='';${fn}()">Todo</button>
+      ${CATS.map(c=>`<button class="${catFilter.c===c.id?'on':''}" onclick="catFilter.c='${c.id}';${fn}()">${c.n}</button>`).join('')}
+    </div>`;
+}
+function filteredProducts(){
+  const q = catFilter.q.trim().toLowerCase();
+  return PRODUCTS.filter(p => (!catFilter.c || p.c===catFilter.c) && (!q || (p.n+' '+p.d).toLowerCase().includes(q)));
+}
+function prodCards(btnLabel){
+  return filteredProducts().map(p=>`
+    <div class="prod"><div class="ph">${imgTag(p.img,p.c)}</div>
+      <div class="bx"><strong>${esc(p.n)}</strong><span class="small muted">${esc(p.d)}</span>
+        <div class="ft"><span class="num" style="font-weight:600">${money(p.p)}</span><button class="btn sm soft" onclick="addProd('${p.id}')">${btnLabel}</button></div></div></div>`).join('')
+    || '<div class="empty">No hay productos con ese filtro.</div>';
+}
+function refocus(){ const q = $('#cat-q'); if(q && catFilter.q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } }
+function openCatalog(){ catFilter = {c:'', q:''}; sheet('Agregar del catálogo', `<div id="cat-body"></div>`, true); renderCatSheet(); }
+function renderCatSheet(){ $('#cat-body').innerHTML = catControls('renderCatSheet') + `<div class="cat-grid">${prodCards('Agregar')}</div>`; refocus(); }
+function addProd(pid){
+  const ex = draft.lines.find(l=>l.type==='prod' && l.pid===pid);
+  if(ex) ex.qty++; else draft.lines.push(prodLine(pid));
+  toast('Agregado: ' + PRODUCTS.find(p=>p.id===pid).n);
+  if(view==='cotizar') render();
+}
+
+/* ---------- configurador ---------- */
+function openCfg(){ cfgEditIndex = null; cfg = cfgDefault(); showCfg(); }
+function editCfg(i){ cfgEditIndex = i; cfg = JSON.parse(JSON.stringify(draft.lines[i].cfg)); showCfg(); }
+function showCfg(){
+  sheet('Balanza a medida', `<div class="cfg"><div id="cfg-form"></div><div><div class="res" id="cfg-res"></div></div></div><div class="cfg-mini" id="cfg-mini"></div>`, true);
+  renderCfgForm(); renderCfgRes();
+}
+function renderCfgForm(){
+  const c = cfg;
+  $('#cfg-form').innerHTML = `
+    <div class="q"><div class="f">Tipo</div>
+      <div class="seg">${Object.entries(TIPOS).map(([k,t])=>`<button class="${c.tipo===k?'on':''}" onclick="setTipo('${k}')">${t.n}</button>`).join('')}</div>
+      <div class="hint">${TIPOS[c.tipo].sub}</div></div>
+    <div class="q"><div class="f">Medidas</div>
+      <div class="grid2">
+        <div><label class="f">Largo (cm)</label><input class="in num" type="number" min="20" max="300" value="${c.L}" oninput="cfg.L=+this.value;renderCfgRes()"></div>
+        <div><label class="f">Ancho (cm)</label><input class="in num" type="number" min="20" max="300" value="${c.W}" oninput="cfg.W=+this.value;renderCfgRes()"></div>
+      </div></div>
+    <div class="q"><div class="f">Peso máximo</div>
+      <div class="chips">${CAPS.map(k=>`<button class="chip ${c.cap===k?'on':''}" onclick="cfg.cap=${k};renderCfgForm();renderCfgRes()">${kg(k)}</button>`).join('')}</div></div>
+    <div class="q"><div class="f">Material</div>
+      <div class="seg">
+        <button class="${c.mat==='pintado'?'on':''}" onclick="cfg.mat='pintado';renderCfgForm();renderCfgRes()">Acero pintado</button>
+        <button class="${c.mat==='inox'?'on':''}" onclick="cfg.mat='inox';renderCfgForm();renderCfgRes()">Acero inoxidable</button>
+      </div></div>
+    <div class="q"><div class="f">Indicador</div>
+      <div class="chips">${Object.entries(INDICADORES).map(([k,v])=>`<button class="chip ${c.ind===k?'on':''}" onclick="cfg.ind='${k}';renderCfgForm();renderCfgRes()">${v.s} · ${money0(v.p)}</button>`).join('')}</div></div>
+    <div class="q"><div class="f">Extras</div>
+      ${EXTRAS.filter(e=>!e.only || e.only===c.tipo).map(e=>`
+        <label class="ex-row"><span class="t"><strong>${e.n}</strong><span>${e.s}</span></span>
+          <span class="p">${e.id==='rampa'?'según ancho':'+'+money0(e.p)}</span>
+          <span class="switch"><input type="checkbox" ${c.ex[e.id]?'checked':''} onchange="cfg.ex['${e.id}']=this.checked;renderCfgRes()"><span></span></span></label>`).join('')}
+    </div>`;
+}
+function setTipo(t){ cfg = cfgDefault(t); renderCfgForm(); renderCfgRes(); }
+function renderCfgRes(){
+  const r = calcCfg(cfg), label = cfgEditIndex===null ? 'Agregar a la cotización' : 'Guardar cambios';
+  $('#cfg-res').innerHTML = `
+    <span class="tiny">Precio calculado, sin IVA</span>
+    <div class="read num">${r.ok ? money(r.total) : '—'}</div>
+    ${r.ok ? `
+      <div class="small"><strong>Resolución:</strong> ${fmtRes(r.res)} <span class="muted">(${r.div.toLocaleString('es-EC')} divisiones)</span></div>
+      <div class="why"><strong>Cómo se eligieron las celdas</strong><br>
+        ${kg(cfg.cap)} × 1,5 por carga descentrada ÷ ${r.n} celda${r.n>1?'s':''} = ${kg(Math.round(r.need))} por celda → medida estándar: <strong>${kg(r.capCelda)}</strong>, ${r.tipoCelda}.</div>
+      <div class="bd" style="background:none;padding:0">${r.items.map(it=>`<div><span>${esc(it.n)}</span><span class="num">${money(it.p)}</span></div>`).join('')}</div>` : ''}
+    ${r.warns.map(w=>`<div class="warn-box">${esc(w)}</div>`).join('')}
+    <button class="btn primary" style="width:100%;margin-top:16px" onclick="addCfg()" ${r.ok?'':'disabled'}>${label}</button>`;
+  $('#cfg-mini').innerHTML = `<div><div class="tiny">Sin IVA</div><div class="p num">${r.ok ? money(r.total) : '—'}</div></div>
+    <button class="btn primary" onclick="addCfg()" ${r.ok?'':'disabled'}>${cfgEditIndex===null?'Agregar':'Guardar'}</button>`;
+}
+function addCfg(){
+  const r = calcCfg(cfg); if(!r.ok) return;
+  const line = {type:'medida', cfg:JSON.parse(JSON.stringify(cfg)), name:r.name, desc:r.desc, items:r.items, price:r.total};
+  const editing = cfgEditIndex !== null;
+  if(!editing) draft.lines.push({id:uid(), qty:1, disc:0, ...line});
+  else Object.assign(draft.lines[cfgEditIndex], line);
+  closeSheet();
+  if(view !== 'cotizar') go('cotizar'); else render();
+  toast(editing ? 'Balanza actualizada' : 'Balanza agregada');
+}
+
+/* ---------- clientes ---------- */
+function openClient(id, preset){
+  const c = id ? {...client(id)} : {id:null, rs:'', doc:'', tel:'', mail:'', dir:''};
+  if(preset){ if(/^\d+$/.test(preset)) c.doc = preset; else c.rs = preset; }
+  sheet(id ? 'Editar cliente' : 'Cliente nuevo', `
+    <div style="display:grid;gap:14px">
+      <div><label class="f" for="c-rs">Razón social o nombre</label><input class="in" id="c-rs" value="${esc(c.rs)}"></div>
+      <div><label class="f" for="c-doc">RUC o cédula</label><input class="in num" id="c-doc" inputmode="numeric" value="${esc(c.doc)}" oninput="docHint()"><div class="hint" id="c-doc-h"></div></div>
+      <div class="grid2">
+        <div><label class="f" for="c-tel">Celular (WhatsApp)</label><input class="in num" id="c-tel" inputmode="tel" value="${esc(c.tel)}"></div>
+        <div><label class="f" for="c-mail">Correo</label><input class="in" id="c-mail" type="email" value="${esc(c.mail)}"></div>
+      </div>
+      <div><label class="f" for="c-dir">Dirección</label><input class="in" id="c-dir" value="${esc(c.dir)}"></div>
+      <p class="tiny" style="margin:0">El RUC se revisa con el dígito verificador del SRI. Si no cuadra, solo avisa: algunos RUC nuevos no lo cumplen.</p>
+      <button class="btn primary" onclick="saveClient(${id?`'${id}'`:'null'})">Guardar cliente</button>
+    </div>`);
+  docHint(); setTimeout(()=>$('#c-rs')?.focus(), 60);
+}
+function docHint(){ const r = idCheck($('#c-doc').value), h = $('#c-doc-h'); h.className = 'hint ' + r.cls; h.textContent = r.msg; }
+function saveClient(id){
+  const v = k => $('#c-'+k).value.trim();
+  if(!v('rs')){ toast('Falta el nombre'); return; }
+  const data = {rs:v('rs'), doc:v('doc').replace(/\s|-/g,''), tel:v('tel'), mail:v('mail'), dir:v('dir')};
+  if(id) Object.assign(client(id), data);
+  else { const c = {id:'c'+uid(), ...data}; S.clients.push(c); if(view==='cotizar') draft.cli = c.id; }
+  save(); closeSheet(); render(); toast('Cliente guardado');
+}
+
+/* =====================================================================
+   Guardar, PDF y WhatsApp
+   ===================================================================== */
+function saveDraft(silent){
+  if(!draft.cli){ toast('Elija el cliente antes de guardar'); return false; }
+  if(!draft.num) draft.num = `COT-${new Date().getFullYear()}-${String(S.seq++).padStart(4,'0')}`;
+  const copy = JSON.parse(JSON.stringify(draft));
+  if(!copy.id){ copy.id = uid(); draft.id = copy.id; S.quotes.unshift(copy); }
+  else { const i = S.quotes.findIndex(q=>q.id===copy.id); if(i>=0) S.quotes[i] = copy; else S.quotes.unshift(copy); }
+  save(); renderTabs();
+  if(!silent){ render(); toast('Guardada como ' + draft.num); }
+  return true;
+}
+function printQuote(){
+  if(!saveDraft(true)) return;
+  render(); $('#doc').innerHTML = docHTML(draft);
+  setTimeout(()=>window.print(), 120);
+}
+function docHTML(q){
+  const c = client(q.cli) || {}, t = totals(q), b = getBrand();
+  return `
+  <div class="d-head">
+    <div><div class="d-logo"><span class="brand-mark">${esc((b.name[0]||'M').toUpperCase())}</span>${esc(b.name)}</div>
+      <div class="dsub" style="margin-top:6px">Balanzas, repuestos y servicio técnico · Quito</div></div>
+    <div style="text-align:right"><div class="dsub">Cotización</div><strong style="font-size:15pt">${esc(q.num)}</strong>
+      <div class="dsub">Fecha: ${fmtDate(q.date)}<br>Válida hasta: ${fmtDate(addDays(q.date, +q.cond.valid||15))}</div></div>
+  </div>
+  <div class="dbox"><div class="dsub">Cliente</div><strong>${esc(c.rs)}</strong>
+    <div class="dsub">${c.doc?'RUC/CI: '+esc(c.doc):''}${c.dir?' · '+esc(c.dir):''}${c.tel?' · Tel. '+esc(c.tel):''}</div></div>
+  <table>
+    <thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">P. unit.</th><th class="n">Desc.</th><th class="n">Total</th></tr></thead>
+    <tbody>${q.lines.map(l=>`<tr><td><strong>${esc(l.name)}</strong><div class="dsub">${esc(l.desc)}</div></td>
+      <td class="n">${l.qty}</td><td class="n">${money(l.price)}</td><td class="n">${l.disc?l.disc+'%':'—'}</td><td class="n">${money(lineTotal(l))}</td></tr>`).join('')}</tbody>
+  </table>
+  <div class="dtot">
+    <div><span>Subtotal</span><span>${money(t.sub)}</span></div>
+    <div><span>IVA 15%</span><span>${money(t.iva)}</span></div>
+    <div class="big"><span>Total</span><span>${money(t.total)}</span></div>
+  </div>
+  <div style="margin-top:18px"><strong>Condiciones</strong>
+    <div class="dsub">Entrega: ${esc(q.cond.entrega)} · Pago: ${esc(q.cond.pago)} · Garantía: ${esc(q.cond.garantia)}</div></div>
+  <div class="dfoot">Documento de demostración: empresa y precios de ejemplo. Cotizador desarrollado por John Navarro · WhatsApp +593 97 939 8860</div>`;
+}
+function sendWA(){
+  if(!saveDraft(true)) return;
+  const c = client(draft.cli), t = totals(draft);
+  const txt = `Hola, ${c.rs}. Le saluda ${getBrand().name}.\n\nLe comparto la cotización *${draft.num}*:\n` +
+    draft.lines.map(l=>`• ${l.qty} × ${l.name}: ${money(lineTotal(l))}`).join('\n') +
+    `\n\nSubtotal: ${money(t.sub)}\nIVA 15%: ${money(t.iva)}\n*Total: ${money(t.total)}*\n\nEntrega: ${draft.cond.entrega}. Válida por ${draft.cond.valid} días. Le envío el PDF por aquí mismo.`;
+  if(draft.status==='borrador'){ draft.status='enviada'; draft.follow = addDays(todayISO(),3); saveDraft(true); }
+  render();
+  window.open(waLink(waNumber(c.tel), txt), '_blank');
+}
+
+/* =====================================================================
+   Seguimiento
+   ===================================================================== */
+function vCotizaciones(){
+  const t = todayISO();
+  const due = S.quotes.filter(q=>q.status==='enviada' && q.follow && q.follow<=t);
+  const fil = S.quotes.filter(q => listFilter==='todas' || q.status===listFilter);
+  const sum = st => S.quotes.filter(q=>q.status===st).reduce((s,q)=>s+totals(q).total,0);
+  return `
+  <div class="page-h"><div><h1>Seguimiento</h1><p class="muted">Ninguna cotización se queda sin respuesta.</p></div></div>
+  <div class="stats">
+    <div class="stat" style="background:var(--sky)"><div class="small" style="color:var(--sky-ink)">Esperando respuesta</div><div class="v num">${money(sum('enviada'))}</div></div>
+    <div class="stat" style="background:var(--mint)"><div class="small" style="color:var(--mint-ink)">Ventas cerradas</div><div class="v num">${money(sum('aceptada'))}</div></div>
+    <div class="stat" style="background:var(--peach)"><div class="small" style="color:var(--peach-ink)">Perdidas</div><div class="v num">${money(sum('perdida'))}</div></div>
+  </div>
+  ${due.length ? `<div class="card block today" style="margin-bottom:18px">
+    <h3>Para escribir hoy</h3>
+    <p class="small" style="margin:4px 0 8px;color:var(--butter-ink)">Cotizaciones enviadas que nadie ha respondido. Un mensaje a tiempo cierra la venta.</p>
+    ${due.map(q=>{ const c=client(q.cli); return `<div class="list-item" style="border-color:rgba(0,0,0,.06)">
+      <div class="grow"><strong>${esc(c?.rs)}</strong> <span class="small muted num">· ${esc(q.num)} · ${money(totals(q).total)}</span></div>
+      <div class="row"><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(waNumber(c?.tel), `Hola, ${c?.rs}. ¿Pudo revisar la cotización ${q.num}? Quedo atento a cualquier duda.`)}">Escribirle</a>
+      <button class="btn sm" style="background:#fff" onclick="postpone('${q.id}')">Recordar en 3 días</button></div></div>`; }).join('')}
+  </div>` : ''}
+  <div class="seg" style="margin-bottom:14px">
+    ${['todas','borrador','enviada','aceptada','perdida'].map(s=>`<button class="${listFilter===s?'on':''}" onclick="listFilter='${s}';render()">${{todas:'Todas',borrador:'Borradores',enviada:'Enviadas',aceptada:'Aceptadas',perdida:'Perdidas'}[s]}</button>`).join('')}
+  </div>
+  <div class="card block">
+    ${fil.length ? fil.map(q=>{ const c=client(q.cli); return `
+      <div class="list-item">
+        <span class="avatar" style="background:var(--surface-3);color:var(--text-2)">${esc(initials(c?.rs))}</span>
+        <div class="grow" style="min-width:180px">
+          <strong>${esc(c?.rs||'Sin cliente')}</strong>
+          <div class="small muted num">${esc(q.num)} · ${fmtDate(q.date)} · ${q.lines.length} producto${q.lines.length>1?'s':''}</div>
+          ${q.note?`<div class="small muted">${esc(q.note)}</div>`:''}
+        </div>
+        <span class="num" style="font-weight:600">${money(totals(q).total)}</span>
+        <select class="status st-${q.status}" onchange="setStatus('${q.id}',this.value)" aria-label="Estado">
+          ${Object.entries(STATES).map(([k,n])=>`<option value="${k}" ${q.status===k?'selected':''}>${n}</option>`).join('')}
+        </select>
+        <div class="row"><button class="btn sm outline" onclick="openQuote('${q.id}')">Abrir</button><button class="btn sm" onclick="dupQuote('${q.id}')">Duplicar</button></div>
+      </div>`; }).join('') : '<div class="empty">No hay cotizaciones en este estado.</div>'}
+  </div>`;
+}
+function setStatus(id, st){
+  const q = S.quotes.find(x=>x.id===id); q.status = st;
+  if(st==='enviada' && !q.follow) q.follow = addDays(todayISO(),3);
+  if(st!=='enviada') q.follow = '';
+  if(draft.id===id){ draft.status = q.status; draft.follow = q.follow; }
+  save(); renderTabs(); render();
+}
+function postpone(id){ const q = S.quotes.find(x=>x.id===id); q.follow = addDays(todayISO(),3); save(); renderTabs(); render(); toast('Le recordamos en 3 días'); }
+function openQuote(id){ draft = JSON.parse(JSON.stringify(S.quotes.find(q=>q.id===id))); fromSite = false; go('cotizar'); }
+function dupQuote(id){
+  const q = JSON.parse(JSON.stringify(S.quotes.find(x=>x.id===id)));
+  draft = {...q, id:null, num:'', date:todayISO(), status:'borrador', follow:'', note:''};
+  draft.lines.forEach(l=>l.id=uid()); fromSite = false;
+  go('cotizar'); toast('Copia lista para editar');
+}
+
+/* =====================================================================
+   Clientes y catálogo
+   ===================================================================== */
+function vClientes(){
+  return `
+  <div class="page-h"><div><h1>Clientes</h1><p class="muted">${S.clients.length} clientes con su historial.</p></div>
+    <button class="btn primary" onclick="openClient()">+ Cliente nuevo</button></div>
+  <div class="card block">${S.clients.map(c=>{
+    const qs = S.quotes.filter(q=>q.cli===c.id);
+    const won = qs.filter(q=>q.status==='aceptada').reduce((s,q)=>s+totals(q).total,0);
+    const chk = idCheck(c.doc);
+    return `<div class="list-item">
+      <span class="avatar">${esc(initials(c.rs))}</span>
+      <div class="grow" style="min-width:180px"><strong>${esc(c.rs)}</strong>
+        <div class="small muted num">${c.doc ? esc(c.doc) : 'Sin RUC'} ${chk.cls==='ok'?'<span style="color:var(--ok)">✓</span>':''}${c.tel?' · '+esc(c.tel):''}</div>
+        <div class="small muted">${qs.length} cotizaci${qs.length===1?'ón':'ones'}${won?` · compró ${money(won)}`:''}</div></div>
+      <div class="row"><button class="btn sm primary" onclick="draft=newDraft();draft.cli='${c.id}';fromSite=false;go('cotizar')">Cotizarle</button>
+        <button class="btn sm outline" onclick="openClient('${c.id}')">Editar</button></div></div>`; }).join('')}</div>`;
+}
+function vCatalogo(){
+  return `<div class="page-h"><div><h1>Catálogo</h1><p class="muted">${PRODUCTS.length} productos. Toque uno para agregarlo a la cotización.</p></div>
+    <button class="btn primary" onclick="openCfg()">Balanza a medida</button></div>
+    <div id="cat-main">${catControls('refreshCatMain')}<div class="cat-grid">${prodCards('Agregar')}</div></div>`;
+}
+function refreshCatMain(){ $('#cat-main').innerHTML = catControls('refreshCatMain') + `<div class="cat-grid">${prodCards('Agregar')}</div>`; refocus(); }
+
+/* ---------- inicio ---------- */
+load();
+draft = newDraft();
+importFromSite();
+applyBrand();
+renderTabs(); render();
+demoChrome('cotizador');
+if(fromSite) toast('Llegó un pedido desde el sitio web');
+</script>
+</body>
+</html>

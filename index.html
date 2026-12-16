@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>John Navarro · Sitios web y programas para negocios en Quito</title>
+<meta name="description" content="Sitios web, cotizadores y programas a medida para negocios de Quito. Programador que entiende de contabilidad. Mira un ejemplo funcionando antes de contratar.">
+<meta property="og:title" content="John Navarro · Sitios web y programas para negocios">
+<meta property="og:description" content="Mira un ejemplo funcionando: sitio web, cotizador y programa a medida.">
+<meta property="og:image" content="img/demo-sitio.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+:root{--accent:#6A4FC8;--accent-soft:#EFEBFB}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(251,251,253,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;height:56px}
+.me{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;color:var(--text);text-decoration:none !important}
+.me img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.nav-links{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav-links a{color:var(--text);font-size:14px;opacity:.82}
+.nav-links a:hover{opacity:1;text-decoration:none}
+@media(max-width:820px){.nav-links{display:none}}
+
+section{padding:96px 0}
+@media(max-width:700px){section{padding:64px 0}}
+.sec-h{max-width:760px;margin:0 0 44px}
+.sec-h.center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-h h2{font-size:clamp(34px,5vw,54px);margin-bottom:14px}
+.alt{background:var(--surface)}
+
+/* ---------- portada ---------- */
+.hero{padding:64px 0 88px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero .photo{max-width:420px;margin:0 auto;order:-1}}
+.hero .hi{font-size:19px;font-weight:600;color:var(--accent);margin:0 0 14px}
+.hero h1{font-size:clamp(44px,6.6vw,78px);letter-spacing:-.035em;line-height:1.03;margin-bottom:22px}
+.hero h1 span{background:linear-gradient(100deg,#6A4FC8,#2F6FE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{max-width:34ch;margin:0 0 32px}
+.acts{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.photo{position:relative}
+.photo .frame{border-radius:36px;overflow:hidden;aspect-ratio:1/1;background:linear-gradient(160deg,var(--lavender),var(--sky));box-shadow:var(--shadow-lg)}
+.photo img{width:100%;height:100%;object-fit:cover}
+.chip-float{position:absolute;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;box-shadow:var(--shadow-lg);padding:12px 16px;font-size:13px;color:var(--text-2);line-height:1.35}
+.chip-float strong{display:block;color:var(--text);font-size:16px}
+.chip-float.a{left:-24px;bottom:18%}
+.chip-float.b{right:-18px;top:10%}
+@media(max-width:600px){.chip-float.b{display:none}.chip-float.a{left:12px;bottom:-22px}.photo{margin-bottom:22px}}
+.demos > *{min-width:0}
+
+/* ---------- ejemplo en vivo ---------- */
+.browser{border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow-lg);border:1px solid var(--line);display:block;color:inherit;text-decoration:none !important;transition:transform .35s var(--ease), box-shadow .35s var(--ease)}
+.browser:hover{transform:translateY(-4px)}
+.browser .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.browser .bar i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+.browser .bar i:nth-child(2){background:#FEBC2E} .browser .bar i:nth-child(3){background:#28C840}
+.browser .url{flex:1;margin:0 96px 0 10px;text-align:center;font-size:12px;color:var(--text-3);background:var(--surface);border-radius:8px;padding:4px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.browser img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.ex-badge{position:absolute;top:8px;right:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--pill);background:rgba(29,29,31,.88);color:#FFD60A;font-size:12px;font-weight:600;letter-spacing:.04em}
+.ex-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#FFD60A}
+.demos{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.demos{grid-template-columns:1fr}}
+.demo-card{position:relative}
+.demo-card h3{font-size:22px;margin:20px 0 6px}
+.demo-card p{margin:0 0 12px;color:var(--text-2)}
+.try{margin-top:40px;padding:28px;border-radius:24px;background:linear-gradient(135deg,var(--lavender),var(--sky));display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end}
+@media(max-width:700px){.try{grid-template-columns:1fr}}
+.try h3{font-size:24px;margin-bottom:6px}
+.try p{margin:0 0 14px;color:var(--text-2)}
+.try form{display:flex;gap:10px;flex-wrap:wrap}
+.try .in{flex:1;min-width:220px}
+
+/* ---------- servicios ---------- */
+.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.svc{grid-template-columns:1fr}}
+.svc .card{padding:30px;display:flex;flex-direction:column}
+.svc .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:18px}
+.svc .ic svg{width:28px;height:28px}
+.svc h3{font-size:24px;margin-bottom:8px}
+.svc p{color:var(--text-2);margin:0 0 16px}
+.svc ul{margin:0 0 20px;padding:0;list-style:none;font-size:15px}
+.svc li{padding:8px 0 8px 26px;border-top:1px solid var(--line);position:relative}
+.svc li::before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:700}
+.svc .price{margin-top:auto;font-size:14px;color:var(--text-3)}
+.svc .price b{font-size:30px;color:var(--text);letter-spacing:-.02em}
+.svc .price span{display:block;margin-top:2px}
+.svc .featured{box-shadow:0 0 0 2px var(--accent), var(--shadow-lg)}
+
+/* ---------- por qué ---------- */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+@media(max-width:900px){.why{grid-template-columns:1fr;gap:26px}}
+.why h4{font-size:21px;margin:14px 0 8px}
+.why p{margin:0;color:var(--text-2)}
+.why .n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:s}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.flow{grid-template-columns:1fr}}
+.flow div{counter-increment:s;padding:26px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+.flow div::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;margin-bottom:14px}
+.flow h4{font-size:19px;margin-bottom:6px}
+.flow p{margin:0;color:var(--text-2);font-size:15px}
+
+.cta{text-align:center;background:linear-gradient(180deg,var(--bg),var(--lavender))}
+.cta h2{font-size:clamp(40px,6vw,64px);margin-bottom:16px}
+.cta .lead{margin:0 auto 30px;max-width:40ch}
+footer{padding:36px 0 50px;font-size:13px;color:var(--text-3);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease), transform .7s var(--ease)}
+.reveal.shown{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="me" href="#inicio"><img src="img/john.jpg" alt="">John Navarro</a>
+    <ul class="nav-links">
+      <li><a href="#ejemplo">Ejemplo</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#como">Cómo trabajo</a></li>
+    </ul>
+    <a class="btn primary sm wa-link" target="_blank" rel="noopener">Escríbeme</a>
+  </div>
+</header>
+
+<main>
+<!-- =================== PORTADA =================== -->
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <div>
+      <p class="hi">Hola, soy John Navarro.</p>
+      <h1>Hago que tu negocio <span>venda mejor.</span></h1>
+      <p class="lead">Sitios web, cotizadores y programas a medida para negocios de Quito. Soy programador y sé de contabilidad, así que entiendo cómo funciona tu negocio por dentro.</p>
+      <div class="acts">
+        <a class="btn primary lg" href="#ejemplo">Mira un ejemplo funcionando</a>
+        <a class="link-more wa-link" target="_blank" rel="noopener">Escríbeme por WhatsApp</a>
+      </div>
+    </div>
+    <div class="photo">
+      <div class="frame"><img src="img/john.jpg" alt="John Navarro en su escritorio de trabajo"></div>
+      <div class="chip-float b"><strong>Programador + contador</strong>Entiendo cobros, el SRI y cotizaciones</div>
+      <div class="chip-float a"><strong>Listo en una semana</strong>Ves una demo antes de decidir</div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== EJEMPLO =================== -->
+<section class="alt" id="ejemplo">
+  <div class="wrap">
+    <div class="sec-h reveal">
+      <p class="eyebrow">Un ejemplo que puedes tocar</p>
+      <h2>Imagina que vendes balanzas.</h2>
+      <p class="lead" style="margin:0">Inventé una empresa, <strong style="color:var(--text)">MétricaEC</strong>, y le hice lo mismo que le haría a la tuya. No vendo balanzas: es un ejemplo para que veas, y pruebes, el resultado antes de contratarme.</p>
+    </div>
+    <div class="demos">
+      <div class="demo-card reveal">
+        <span class="ex-badge">EJEMPLO</span>
+        <a class="browser" href="demo/metricaec/index.html">
+          <div class="bar"><i></i><i></i><i></i><span class="url">metricaec · sitio de ejemplo</span></div>
+          <img src="img/demo-sitio.jpg" alt="Captura del sitio web de ejemplo de MétricaEC" loading="lazy">
+        </a>
+        <h3>El sitio web que ven sus clientes</h3>
+        <p>Catálogo con precios, un configurador que calcula la balanza a medida y pedidos que llegan por WhatsApp.</p>
+        <a class="link-more" href="demo/metricaec/index.html">Abrir el sitio de ejemplo</a>
+      </div>
+      <div class="demo-card reveal">
+        <span class="ex-badge">EJEMPLO</span>
+        <a class="browser" href="demo/metricaec/cotizador.html">
+          <div class="bar"><i></i><i></i><i></i><span class="url">metricaec · cotizador</span></div>
+          <img src="img/demo-cot.jpg" alt="Captura del cotizador de ejemplo de MétricaEC" loading="lazy">
+        </a>
+        <h3>El programa con el que vende su equipo</h3>
+        <p>Arma la proforma en minutos, la envía por WhatsApp o en PDF y avisa a quién hay que volver a escribir.</p>
+        <a class="link-more" href="demo/metricaec/cotizador.html">Abrir el cotizador de ejemplo</a>
+      </div>
+    </div>
+
+    <div class="try reveal">
+      <div>
+        <h3>Míralo con el nombre de tu negocio.</h3>
+        <p>Escribe el nombre y el ejemplo se abre con tu marca, para que te imagines el tuyo.</p>
+        <form onsubmit="tryBrand(event)">
+          <input class="in" id="try-n" maxlength="32" placeholder="Por ejemplo: Ferretería El Tornillo" aria-label="Nombre de tu negocio">
+          <button class="btn primary" type="submit">Ver el ejemplo</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== SERVICIOS =================== -->
+<section id="servicios">
+  <div class="wrap">
+    <div class="sec-h center reveal">
+      <p class="eyebrow">Servicios</p>
+      <h2>Lo que puedo hacer por tu negocio.</h2>
+      <p class="lead" style="margin:0 auto">Precios claros desde el principio. Pagas la mitad al empezar y la otra mitad cuando lo tienes funcionando.</p>
+    </div>
+    <div class="svc">
+      <div class="card reveal">
+        <div class="ic" style="background:var(--sky)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sky-ink)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></div>
+        <h3>Sitio web</h3>
+        <p>Para que te encuentren y te escriban.</p>
+        <ul><li>Diseño a tu medida, se ve bien en el celular</li><li>Botón de WhatsApp y catálogo</li><li>Dominio propio (tunegocio.com)</li><li>Nunca se cae: lo mantengo yo</li></ul>
+        <div class="price">desde <b>$150</b><span>+ $10 al mes: dominio, hosting, respaldos y cambios pequeños</span></div>
+      </div>
+      <div class="card reveal featured">
+        <div class="ic" style="background:var(--mint)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--mint-ink)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l2 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></div>
+        <span class="tag mint" style="align-self:flex-start;margin:-6px 0 10px">Mi especialidad</span>
+        <h3>Cotizador</h3>
+        <p>Para dejar de cotizar en Word o a mano.</p>
+        <ul><li>Tu catálogo, tus precios y tu logo</li><li>Proforma en PDF y por WhatsApp</li><li>Seguimiento: nadie se queda sin respuesta</li><li>En la computadora y en el celular</li></ul>
+        <div class="price">desde <b>$350</b><span>Listo en una semana · mantenimiento $10 al mes</span></div>
+      </div>
+      <div class="card reveal">
+        <div class="ic" style="background:var(--lavender)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--lavender-ink)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/></svg></div>
+        <h3>Programa a medida</h3>
+        <p>Para lo que hoy llevas en Excel o en un cuaderno.</p>
+        <ul><li>Inventario, órdenes y cobros</li><li>Ingresos, egresos y asientos</li><li>Hecho para tu forma de trabajar</li><li>Te enseño a usarlo</li></ul>
+        <div class="price">desde <b>$500</b><span>Según lo que necesites · te lo cotizo sin compromiso</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== POR QUÉ =================== -->
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-h reveal"><h2>Por qué trabajar conmigo.</h2></div>
+    <div class="why reveal">
+      <div><span class="n" style="background:var(--butter);color:var(--butter-ink)">$</span><h4>Entiendo tu negocio</h4><p>Trabajo en contabilidad. Sé lo que es cobrar, facturar y cuadrar caja. No tienes que explicarme lo básico.</p></div>
+      <div><span class="n" style="background:var(--mint);color:var(--mint-ink)">▶</span><h4>Lo ves antes de pagar</h4><p>Antes de cerrar el trato te muestro una demo con tus productos. Sabes exactamente lo que vas a recibir.</p></div>
+      <div><span class="n" style="background:var(--sky);color:var(--sky-ink)">✓</span><h4>No te dejo solo</h4><p>Muchos sitios se caen a los meses porque nadie paga el dominio. Con el mantenimiento, el tuyo sigue en línea.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CÓMO TRABAJO =================== -->
+<section id="como">
+  <div class="wrap">
+    <div class="sec-h center reveal"><p class="eyebrow">Cómo trabajo</p><h2>Cuatro pasos, sin sorpresas.</h2></div>
+    <div class="flow reveal">
+      <div><h4>Conversamos</h4><p>Me cuentas cómo trabajas hoy. Por WhatsApp o en persona, sin costo.</p></div>
+      <div><h4>Te muestro una demo</h4><p>En pocos días ves cómo quedaría, con tus productos y tu marca.</p></div>
+      <div><h4>Lo construyo</h4><p>Pagas la mitad al empezar. Te lo entrego funcionando y te enseño a usarlo.</p></div>
+      <div><h4>Lo mantengo</h4><p>Respaldos, cambios pequeños y soporte por una cuota mensual baja.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CONTACTO =================== -->
+<section class="cta" id="contacto">
+  <div class="wrap reveal">
+    <h2>¿Hablamos?</h2>
+    <p class="lead">Cuéntame qué vende tu negocio y cómo trabajas hoy. La primera conversación no tiene costo.</p>
+    <a class="btn wa lg wa-link" target="_blank" rel="noopener">Escríbeme por WhatsApp</a>
+    <p class="tiny" style="margin-top:14px">+593 97 939 8860 · Quito, Ecuador</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 John Navarro · Desarrollo web y programas para negocios</span>
+    <span>Este sitio también lo hice yo.</span>
+  </div>
+</footer>
+
+<script>
+const WA = '593979398860';
+const WA_TXT = 'Hola John, vi tu página y me interesa un sistema para mi negocio.';
+document.querySelectorAll('.wa-link').forEach(a => a.href = `https://wa.me/${WA}?text=${encodeURIComponent(WA_TXT)}`);
+
+/* "Míralo con el nombre de tu negocio": guarda la marca y abre la demo con ella */
+function tryBrand(e){
+  e.preventDefault();
+  const n = document.getElementById('try-n').value.trim();
+  try {
+    if(n) localStorage.setItem('demo-marca-v1', JSON.stringify({name:n, accent:'azul', custom:true}));
+    else localStorage.removeItem('demo-marca-v1');
+  } catch(err){}
+  location.href = 'demo/metricaec/index.html';
+}
+
+/* aparición suave al hacer scroll */
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('shown')); return; }
+  const io = new IntersectionObserver(es => es.forEach(x => { if(x.isIntersecting){ x.target.classList.add('shown'); io.unobserve(x.target); } }), {rootMargin:'0px 0px -8% 0px'});
+  els.forEach(e => io.observe(e));
+})();
+</script>
+</body>
+</html>
