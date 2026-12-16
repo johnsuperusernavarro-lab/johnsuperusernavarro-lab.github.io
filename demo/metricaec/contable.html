@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MétricaEC · Administración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../estilo.css">
+<style>
+:root{--ing:#257de0;--egr:#f47230;--grid:#e7e7e7;--axis:#c2c2c2}
+body{background:var(--surface-2)}
+header.app{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+header.app .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand small{font-weight:500;color:var(--text-3);font-size:14px;margin-left:2px}
+.badge{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;font-weight:600;text-align:center}
+@media(max-width:820px){
+  header.app{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav.tabs .seg{display:flex;width:100%;background:none;padding:0}
+  nav.tabs .seg button{flex:1;padding:10px 2px;font-size:12px}
+  nav.tabs .seg button.on{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+  main{padding-bottom:96px}
+  body.has-pill{padding-bottom:150px}
+  body.has-pill .demo-pill{bottom:74px}
+}
+main{padding:28px 0 64px}
+.page-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.page-h h1{font-size:clamp(30px,4vw,40px)}
+.page-h p{margin:6px 0 0}
+.block{padding:22px}
+.block h3{font-size:19px;letter-spacing:-.015em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.empty{text-align:center;padding:36px 16px;color:var(--text-2)}
+.num{font-variant-numeric:tabular-nums}
+.r{text-align:right}
+
+/* indicadores */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.kpis{gap:10px}.kpi{padding:14px}.kpi .v{font-size:21px}.kpi .s{font-size:11px}.kpis .kpi:last-child{grid-column:1/-1}}
+.kpi{padding:18px 20px}
+.kpi .lb{font-size:13px;color:var(--text-2)}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px}
+.kpi .s{font-size:12px;color:var(--text-3)}
+.kpi .s.up{color:#006c10} .kpi .s.down{color:var(--bad)}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+@media(max-width:960px){.two{grid-template-columns:1fr}}
+
+/* gráfico */
+.chart-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--text-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-lg);border-radius:12px;padding:10px 12px;font-size:13px;min-width:170px;opacity:0;transition:opacity .12s;z-index:3}
+.chart .tip.on{opacity:1}
+.chart .tip b{display:block;margin-bottom:4px;color:var(--text)}
+.chart .tip div{display:flex;justify-content:space-between;gap:14px;color:var(--text-2)}
+.chart .tip div span:last-child{color:var(--text);font-weight:600}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover + g .bar, .chart g.grp:hover .bar{opacity:1}
+.mini-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.mini-table th{font-weight:600;color:var(--text-2);font-size:12px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.mini-table td{padding:7px 8px;border-bottom:1px solid var(--line)}
+
+/* listas y tablas */
+.list-item{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.list-item:first-child{border-top:0}
+.pill-st{display:inline-block;padding:3px 10px;border-radius:var(--pill);font-size:12px;font-weight:600}
+.st-pagada{background:var(--mint);color:var(--mint-ink)}
+.st-pendiente{background:var(--sky);color:var(--sky-ink)}
+.st-vencida{background:var(--peach);color:var(--peach-ink)}
+.tbl-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+table.tbl th{font-size:12px;font-weight:600;color:var(--text-2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tbl tr.tot td{font-weight:700;border-top:2px solid var(--text);border-bottom:0}
+table.tbl td.c{color:var(--text-3);font-size:13px;white-space:nowrap}
+table.tbl td.ind{padding-left:34px}
+.asiento{padding:16px 0;border-top:1px solid var(--line)}
+.asiento:first-child{border-top:0}
+.asiento .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.asiento .hd b{font-size:15px}
+.asiento table{min-width:0}
+.ok-tag{font-size:12px;color:var(--ok);font-weight:600}
+.er{max-width:640px}
+.er .ln{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.er .ln.sub{padding-left:20px;color:var(--text-2)}
+.er .ln.big{font-weight:700;font-size:18px;border-bottom:0;border-top:2px solid var(--text);margin-top:6px;padding-top:12px}
+.er .ln.h{font-weight:600}
+.month-sel{min-height:38px;padding:6px 12px;width:auto}
+
+/* formularios */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.items .it{display:grid;grid-template-columns:1fr 70px 100px 32px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.items .it button{border:0;background:none;color:var(--bad);cursor:pointer;font-size:18px}
+.preview{margin-top:16px;background:var(--surface-2);border-radius:14px;padding:14px}
+.preview .t{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.preview table{width:100%;font-size:13px;border-collapse:collapse}
+.preview td{padding:3px 0}
+.mline{display:grid;grid-template-columns:1fr 110px 110px 32px;gap:8px;margin-bottom:8px}
+.mline button{border:0;background:none;color:var(--bad);cursor:pointer;font-size:18px}
+.imp{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--mint);margin-bottom:8px}
+
+/* RIDE */
+.ride{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;font-size:13px}
+.ride .top{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:600px){.ride .top{grid-template-columns:1fr}}
+.ride .bx{border:1px solid #d2d2d7;border-radius:10px;padding:12px}
+.ride .bx h4{font-size:15px;margin-bottom:6px}
+.ride .k{color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-top:6px}
+.ride .clave{font-family:var(--mono);font-size:11px;word-break:break-all}
+.ride .bars{height:40px;margin:6px 0 2px;display:block;width:100%}
+.ride table{width:100%;border-collapse:collapse;margin:10px 0}
+.ride th{background:var(--surface-2);text-align:left;padding:6px 8px;font-size:11px}
+.ride td{padding:6px 8px;border-bottom:1px solid #ececf0}
+.ride .tt{margin-left:auto;width:260px}
+.ride .tt div{display:flex;justify-content:space-between;padding:3px 0}
+.ride .tt .big{font-weight:700;border-top:1px solid #1d1d1f;margin-top:4px;padding-top:6px;font-size:15px}
+.ride .warn{background:var(--butter);color:var(--butter-ink);border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:12px;text-align:center;font-weight:600}
+#doc{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body > *:not(#doc){display:none !important}
+  #doc{display:block}
+  #doc .ride{border:0;padding:0}
+  .ride .warn,.ride th,.ride .bx{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+footer{padding:26px 0 40px;font-size:13px;color:var(--text-3)}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="wrap">
+    <a class="brand" href="#" onclick="go('inicio');return false"><span class="brand-mark" data-brand-initial>M</span><span data-brand>MétricaEC</span><small>Administración</small></a>
+    <nav class="tabs"><div class="seg" id="tabs"></div></nav>
+  </div>
+</header>
+
+<main><div class="wrap" id="app"></div></main>
+
+<footer>
+  <div class="wrap row" style="justify-content:space-between">
+    <span>Datos de ejemplo. Las facturas son simuladas y no tienen validez tributaria.</span>
+    <button class="btn sm outline" onclick="resetDemo()">Reiniciar la demo</button>
+  </div>
+</footer>
+
+<div id="layer"></div>
+<div id="doc"></div>
+
+<script src="comun.js"></script>
+<script>
+/* =====================================================================
+   Programa contable a medida · demo de John Navarro
+   Partida doble: cada factura, cobro y gasto genera su asiento solo.
+   ===================================================================== */
+const KEY = 'metricaec-contable-v1';
+const EMISOR = {rs:'MétricaEC Cía. Ltda.', ruc:'1792345677001', dir:'Av. Galo Plaza Lasso N45-120, Quito', est:'001', pto:'001'};
+const CUENTAS = [
+  ['1','ACTIVO',0],['1.1.01','Caja',1],['1.1.02','Bancos',1],['1.1.03','Cuentas por cobrar clientes',1],['1.1.04','IVA en compras (crédito tributario)',1],['1.1.05','Inventario de mercadería',1],
+  ['2','PASIVO',0],['2.1.01','Cuentas por pagar proveedores',1],['2.1.02','IVA en ventas por pagar',1],
+  ['3','PATRIMONIO',0],['3.1.01','Capital social',1],
+  ['4','INGRESOS',0],['4.1.01','Ventas',1],
+  ['5','COSTOS Y GASTOS',0],['5.1.01','Costo de ventas',1],['5.2.01','Sueldos',1],['5.2.02','Arriendo',1],['5.2.03','Servicios básicos',1],['5.2.04','Transporte y fletes',1],['5.2.05','Publicidad',1],['5.2.06','Mantenimiento y suministros',1]
+];
+const CN = Object.fromEntries(CUENTAS.map(([c,n])=>[c,n]));
+const CATS_G = [
+  {id:'merc', n:'Compra de mercadería', c:'1.1.05', iva:true},
+  {id:'arr',  n:'Arriendo',             c:'5.2.02', iva:true},
+  {id:'sue',  n:'Sueldos',              c:'5.2.01', iva:false},
+  {id:'serv', n:'Servicios básicos',    c:'5.2.03', iva:true},
+  {id:'trans',n:'Transporte y fletes',  c:'5.2.04', iva:false},
+  {id:'pub',  n:'Publicidad',           c:'5.2.05', iva:true},
+  {id:'mant', n:'Mantenimiento y suministros', c:'5.2.06', iva:true}
+];
+const PAGOS = {banco:{n:'Transferencia', c:'1.1.02'}, caja:{n:'Efectivo', c:'1.1.01'}, credito:{n:'A crédito', c:'2.1.01'}};
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MES3 = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+let S, view = 'inicio', fFiltro = 'todas', mesSel = '', repTab = 'er', showTable = false;
+
+/* ---------- fechas ---------- */
+const isoLocal = t => `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const todayISO = () => isoLocal(new Date());
+const addDays = (iso,d) => { const t = new Date(iso+'T12:00:00'); t.setDate(t.getDate()+d); return isoLocal(t); };
+const ym = iso => iso.slice(0,7);
+const fmtDate = iso => new Date(iso+'T12:00:00').toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'});
+const mesLargo = k => { const [y,m] = k.split('-'); return MESES[+m-1] + ' ' + y; };
+function lastMonths(n){
+  const t = new Date(); t.setDate(1); const out = [];
+  for(let i=n-1;i>=0;i--){ const d = new Date(t.getFullYear(), t.getMonth()-i, 1); out.push(isoLocal(d).slice(0,7)); }
+  return out;
+}
+
+/* ---------- clave de acceso SRI (49 dígitos, módulo 11) ---------- */
+function mod11(s){
+  let sum = 0, w = 2;
+  for(let i=s.length-1;i>=0;i--){ sum += +s[i]*w; w = w===7 ? 2 : w+1; }
+  let d = 11 - sum%11; if(d===11) d = 0; if(d===10) d = 1;
+  return d;
+}
+function claveAcceso(fecha, sec, cod){
+  const [y,m,d] = fecha.split('-');
+  const base = `${d}${m}${y}01${EMISOR.ruc}1${EMISOR.est}${EMISOR.pto}${String(sec).padStart(9,'0')}${String(cod).padStart(8,'0')}1`;
+  return base + mod11(base);
+}
+const facNum = sec => `${EMISOR.est}-${EMISOR.pto}-${String(sec).padStart(9,'0')}`;
+
+/* =====================================================================
+   Motor contable
+   ===================================================================== */
+function asiento(fecha, glosa, lines, ref){
+  lines = lines.filter(l => (l.d||0) > 0.004 || (l.h||0) > 0.004).map(l => ({c:l.c, d:r2(l.d||0), h:r2(l.h||0)}));
+  const a = {id:uid(), n:S.seqAs++, fecha, glosa, ref:ref||'', lines};
+  S.asientos.push(a); return a;
+}
+function emitirFactura(f){
+  f.sec = S.seqFac++; f.num = facNum(f.sec);
+  f.sub = r2(f.items.reduce((s,i)=>s+i.qty*i.p,0)); f.iva = r2(f.sub*IVA); f.total = r2(f.sub+f.iva);
+  f.costo = r2(f.items.reduce((s,i)=>s+i.qty*i.p*(i.cr ?? 0.58),0));
+  f.clave = claveAcceso(f.fecha, f.sec, (f.sec*7919 + 12345) % 100000000);
+  f.estado = 'pendiente';
+  S.facturas.push(f);
+  asiento(f.fecha, `Factura ${f.num} a ${f.cli}`, [{c:'1.1.03',d:f.total},{c:'4.1.01',h:f.sub},{c:'2.1.02',h:f.iva}], f.num);
+  asiento(f.fecha, `Costo de la venta, factura ${f.num}`, [{c:'5.1.01',d:f.costo},{c:'1.1.05',h:f.costo}], f.num);
+  return f;
+}
+function cobrar(f, fecha, forma){
+  f.estado = 'pagada'; f.pago = fecha;
+  asiento(fecha, `Cobro de la factura ${f.num}`, [{c:PAGOS[forma].c,d:f.total},{c:'1.1.03',h:f.total}], f.num);
+}
+function gastoLines(g){
+  const cat = CATS_G.find(c=>c.id===g.cat);
+  return [{c:cat.c,d:g.sub},{c:'1.1.04',d:g.iva},{c:PAGOS[g.pago].c,h:g.total}];
+}
+function registrarGasto(g){
+  g.iva = g.conIva ? r2(g.sub*IVA) : 0; g.total = r2(g.sub + g.iva);
+  S.gastos.push(g);
+  asiento(g.fecha, `${CATS_G.find(c=>c.id===g.cat).n}: ${g.concepto} (${g.prov})`, gastoLines(g), 'G');
+}
+function movs(filter){
+  const m = {};
+  for(const a of S.asientos){ if(filter && !filter(a)) continue;
+    for(const l of a.lines){ m[l.c] = m[l.c] || {d:0,h:0}; m[l.c].d += l.d; m[l.c].h += l.h; } }
+  return m;
+}
+function saldo(c, filter){ const m = movs(filter)[c] || {d:0,h:0}; return r2(/^[15]/.test(c) ? m.d - m.h : m.h - m.d); }
+function declararIVA(mes, fecha){
+  const f = a => ym(a.fecha) === mes && a.ref !== 'IVA';
+  const iv = movs(f)['2.1.02'] || {d:0,h:0}, ic = movs(f)['1.1.04'] || {d:0,h:0};
+  const ventas = r2(iv.h - iv.d), compras = r2(ic.d - ic.h);
+  if(ventas <= compras) return;
+  asiento(fecha, `Declaración de IVA de ${mesLargo(mes)} (formulario 104)`, [{c:'2.1.02',d:ventas},{c:'1.1.04',h:compras},{c:'1.1.02',h:r2(ventas-compras)}], 'IVA');
+}
+function estadoFactura(f){
+  if(f.estado === 'pagada') return 'pagada';
+  return addDays(f.fecha, 30) < todayISO() ? 'vencida' : 'pendiente';
+}
+
+/* =====================================================================
+   Datos de ejemplo: seis meses de movimiento, generados con semilla fija
+   ===================================================================== */
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const CLIENTES = ['Agroexportadora Andina S.A.','Panadería La Espiga','Ferretería El Tornillo','Laboratorio Farmacéutico Vida','Comercial Don Pepe','Bodegas del Norte Cía. Ltda.','Joyería Esmeralda','Avícola San Isidro'];
+/* Se prueban semillas hasta dar con seis meses creíbles: cada mes cerrado con
+   utilidad y con cobros parecidos a lo vendido (el azar puro deja meses raros). */
+function seed(){
+  const full = lastMonths(6).slice(1, -1);
+  let best = 1, bestP = Infinity;
+  for(let s = 1; s <= 30; s++){
+    seedWith(s);
+    let p = 0;
+    for(const m of full){
+      const r = resultadoMes(m), f = flujoMes(m), ratio = f.ing / (r.ventas*1.15 || 1);
+      if(r.utilidad < 300) p += 1 + (300 - r.utilidad)/300;
+      p += Math.abs(ratio - 1) * 3;
+      p += Math.abs(r.ventas - 7000) / 3000;
+    }
+    p += vencidas().length > 4 ? 1 : 0;
+    if(p < bestP){ bestP = p; best = s; }
+  }
+  seedWith(best);
+}
+function seedWith(semilla){
+  S = {asientos:[], facturas:[], gastos:[], seqFac:101, seqAs:1};
+  const R = rng(semilla*7919), pick = a => a[Math.floor(R()*a.length)], today = todayISO();
+  const meses = lastMonths(6);
+  const ini = meses[0] + '-01';
+  asiento(ini, 'Asiento de apertura: aporte de los socios', [{c:'1.1.02',d:9000},{c:'1.1.01',d:500},{c:'1.1.05',d:6000},{c:'3.1.01',h:15500}], 'AP');
+  const prods = PRODUCTS.filter(p => p.c !== 'serv');
+  meses.forEach((mes, mi) => {
+    const [y,m] = mes.split('-').map(Number);
+    const dim = new Date(y, m, 0).getDate();
+    const lim = mes === ym(today) ? +today.slice(8) : dim;
+    const day = d => `${mes}-${String(Math.min(d, lim)).padStart(2,'0')}`;
+    // gastos fijos del mes
+    const g = (d, cat, prov, concepto, sub, pago) => { if(d <= lim) registrarGasto({id:uid(), fecha:day(d), cat, prov, concepto, sub, conIva:CATS_G.find(c=>c.id===cat).iva, pago}); };
+    g(5,  'arr',  'Inmobiliaria Los Andes', 'Arriendo de bodega y oficina', 450, 'banco');
+    g(10, 'serv', 'EEQ, EPMAPS y Netlife', 'Luz, agua e internet', 70 + Math.round(R()*40), 'banco');
+    g(12, 'pub',  'Meta Platforms', 'Anuncios en redes sociales', 60, 'banco');
+    g(15, 'trans','Fletes Rápidos', 'Entregas a clientes', 80 + Math.round(R()*90), 'caja');
+    g(22, 'mant', 'Suministros Pichincha', 'Materiales de oficina y limpieza', 30 + Math.round(R()*35), 'caja');
+    g(28, 'sue', 'Nómina', 'Sueldos del mes', 1050, 'banco');
+    // ventas
+    const n = Math.max(2, Math.round((10 + R()*4) * lim / dim));
+    let costoMes = 0;
+    const dias = Array.from({length:n}, () => 1 + Math.floor(R()*lim)).sort((a,b) => a-b);
+    for(const d of dias){
+      const items = [];
+      if(R() < .1){
+        const c = {...cfgDefault(pick(['plataforma','piso','mesa']))}; const r = calcCfg(c);
+        items.push({n:r.name, qty:1, p:r.total, cr:.55});
+      } else {
+        const k2 = 1 + Math.floor(R()*2);
+        for(let j=0;j<k2;j++){ const p = pick(prods); items.push({n:p.n, qty:1 + Math.floor(R()*(p.p < 50 ? 6 : 2)), p:p.p, cr:.58}); }
+        if(R() < .3){ const s = PRODUCTS.find(x=>x.id==='S01'); items.push({n:s.n, qty:1, p:s.p, cr:.2}); }
+      }
+      const f = emitirFactura({id:uid(), fecha:day(d), cli:pick(CLIENTES), items});
+      costoMes += f.costo;
+      const ageDays = (new Date(today) - new Date(f.fecha)) / 864e5;
+      const pPay = mi <= 3 ? .97 : mi === 4 ? .9 : .55;
+      if(R() < pPay && ageDays > 3){
+        const pd = addDays(f.fecha, 3 + Math.floor(R()*Math.min(18, ageDays-3)));
+        if(pd <= today) cobrar(f, pd, R() < .9 ? 'banco' : 'caja');
+      }
+    }
+    // el efectivo que sobra se deposita en el banco
+    if(26 <= lim){ const c = r2(saldo('1.1.01', a => a.fecha <= day(26)) - 700);
+      if(c > 0) asiento(day(26), 'Depósito del efectivo en el banco', [{c:'1.1.02',d:c},{c:'1.1.01',h:c}], 'DEP'); }
+    // reposición de inventario
+    if(lim >= 20) g(20, 'merc', 'Importadora Pesa Bien S.A.', 'Reposición de balanzas y repuestos', Math.round(costoMes/10)*10, 'banco');
+    // declaración de IVA del mes anterior, el día 18
+    if(mi > 0){ const prev = meses[mi-1]; if(18 <= lim) declararIVA(prev, day(18)); }
+  });
+  S.asientos.sort((a,b) => a.fecha.localeCompare(b.fecha) || a.n - b.n);
+  S.asientos.forEach((a,i) => a.n = i+1); S.seqAs = S.asientos.length + 1;
+}
+function load(){ try { S = JSON.parse(localStorage.getItem(KEY)); } catch(e){ S = null; } if(!S || !S.asientos) { seed(); save(); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function resetDemo(){ if(!confirm('¿Borrar los cambios y volver a los datos de ejemplo?')) return; localStorage.removeItem(KEY); load(); go('inicio'); toast('Demo reiniciada'); }
+
+/* =====================================================================
+   Navegación
+   ===================================================================== */
+function vencidas(){ return S.facturas.filter(f => estadoFactura(f) === 'vencida'); }
+function renderTabs(){
+  const v = vencidas().length;
+  const tabs = [['inicio','Inicio'],['ventas','Ventas'],['gastos','Gastos'],['diario','Libro diario'],['reportes','Reportes']];
+  $('#tabs').innerHTML = tabs.map(([id,n]) => `<button class="${view===id?'on':''}" onclick="go('${id}')">${n}${id==='ventas'&&v?`<span class="badge">${v}</span>`:''}</button>`).join('');
+}
+function go(v){ view = v; renderTabs(); render(); window.scrollTo(0,0); }
+function render(){
+  const app = $('#app');
+  ({inicio:vInicio, ventas:vVentas, gastos:vGastos, diario:vDiario, reportes:vReportes})[view]();
+}
+function monthOptions(sel){ return lastMonths(6).reverse().map(m => `<option value="${m}" ${m===sel?'selected':''}>${mesLargo(m)[0].toUpperCase()+mesLargo(m).slice(1)}</option>`).join(''); }
+
+/* =====================================================================
+   Inicio
+   ===================================================================== */
+function resultadoMes(mes){
+  const f = a => ym(a.fecha) === mes;
+  const ventas = saldo('4.1.01', f), costo = saldo('5.1.01', f);
+  const gastos = CUENTAS.filter(([c,,l]) => l && c.startsWith('5.2')).reduce((s,[c]) => s + saldo(c, f), 0);
+  return {ventas, costo, gastos:r2(gastos), utilidad:r2(ventas - costo - gastos)};
+}
+function flujoMes(mes){
+  const f = a => ym(a.fecha) === mes && a.ref !== 'AP' && a.ref !== 'DEP';
+  let ing = 0, egr = 0;
+  for(const a of S.asientos){ if(!f(a)) continue; for(const l of a.lines){ if(l.c==='1.1.01'||l.c==='1.1.02'){ ing += l.d; egr += l.h; } } }
+  return {ing:r2(ing), egr:r2(egr)};
+}
+function vInicio(){
+  const mes = ym(todayISO()), prev = lastMonths(2)[0];
+  const r = resultadoMes(mes), rp = resultadoMes(prev);
+  const cxc = saldo('1.1.03'), disp = r2(saldo('1.1.01') + saldo('1.1.02'));
+  const venc = vencidas();
+  const delta = rp.ventas ? Math.round((r.ventas - rp.ventas) / rp.ventas * 100) : 0;
+  const ivaV = saldo('2.1.02', a => ym(a.fecha) === mes), ivaC = saldo('1.1.04', a => ym(a.fecha) === mes && a.ref !== 'IVA');
+  $('#app').innerHTML = `
+  <div class="page-h">
+    <div><p class="eyebrow" style="margin:0">Resumen de ${mesLargo(mes)}</p><h1>Buenos días.</h1></div>
+    <div class="row"><button class="btn outline" onclick="openGasto()">Registrar gasto</button><button class="btn primary" onclick="openFactura()">Nueva factura</button></div>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><div class="lb">Ventas del mes</div><div class="v num">${money0(r.ventas)}</div><div class="s">Hasta hoy · ${MESES[+prev.slice(5)-1]} cerró en ${money0(rp.ventas)}</div></div>
+    <div class="card kpi"><div class="lb">Costos y gastos</div><div class="v num">${money0(r.costo + r.gastos)}</div><div class="s">Costo de ventas ${money0(r.costo)}</div></div>
+    <div class="card kpi"><div class="lb">Utilidad del mes</div><div class="v num" style="color:${r.utilidad<0?'var(--bad)':'var(--text)'}">${money0(r.utilidad)}</div><div class="s">Antes de impuestos</div></div>
+    <div class="card kpi"><div class="lb">Por cobrar</div><div class="v num">${money0(cxc)}</div><div class="s ${venc.length?'down':''}">${venc.length} factura${venc.length===1?'':'s'} vencida${venc.length===1?'':'s'}</div></div>
+    <div class="card kpi"><div class="lb">Dinero disponible</div><div class="v num">${money0(disp)}</div><div class="s">Bancos ${money0(saldo('1.1.02'))} · Caja ${money0(saldo('1.1.01'))}</div></div>
+  </div>
+  <div class="two">
+    <div class="card block">
+      <div class="chart-h">
+        <div><h3>Dinero que entra y sale por mes</h3><div class="tiny">Cobros y pagos en caja y bancos, últimos 6 meses. ${MESES[+mes.slice(5)-1][0].toUpperCase()+MESES[+mes.slice(5)-1].slice(1)} va hasta hoy.</div></div>
+        <div class="legend"><span><i style="background:var(--ing)"></i>Ingresos</span><span><i style="background:var(--egr)"></i>Egresos</span></div>
+      </div>
+      <div class="chart" id="chart">${chartSVG()}<div class="tip" id="tip"></div></div>
+      <button class="btn sm" style="margin-top:8px;background:none;color:var(--accent);padding:0" onclick="showTable=!showTable;render()">${showTable?'Ocultar la tabla':'Ver como tabla'}</button>
+      ${showTable ? `<table class="mini-table num"><thead><tr><th>Mes</th><th class="r">Ingresos</th><th class="r">Egresos</th><th class="r">Diferencia</th></tr></thead><tbody>${lastMonths(6).map(m=>{const x=flujoMes(m);return `<tr><td>${mesLargo(m)}</td><td class="r">${money0(x.ing)}</td><td class="r">${money0(x.egr)}</td><td class="r">${money0(x.ing-x.egr)}</td></tr>`;}).join('')}</tbody></table>` : ''}
+    </div>
+    <div style="display:grid;gap:18px">
+      <div class="card block">
+        <h3 style="margin-bottom:6px">Para cobrar</h3>
+        ${venc.length ? venc.slice(0,4).map(f=>`<div class="list-item"><div class="grow" style="min-width:0">
+            <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><strong>${esc(f.cli)}</strong><span class="num" style="font-weight:600">${money(f.total)}</span></div>
+            <div class="row" style="justify-content:space-between;margin-top:4px;flex-wrap:nowrap"><span class="tiny num">Venció el ${fmtDate(addDays(f.fecha,30))}</span><button class="btn sm soft" onclick="openCobro('${f.id}')">Cobrar</button></div></div></div>`).join('')
+          + (venc.length > 4 ? `<button class="link-more" style="margin-top:10px;background:none;border:0;cursor:pointer" onclick="fFiltro='vencida';go('ventas')">Ver las ${venc.length} vencidas</button>` : '')
+          : '<p class="muted small" style="margin:6px 0 0">No hay facturas vencidas.</p>'}
+      </div>
+      <div class="card block" style="background:var(--butter);border-color:transparent">
+        <h3 style="margin-bottom:4px">IVA de ${MESES[+mes.slice(5)-1]}, hasta hoy</h3>
+        <p class="small" style="margin:0 0 10px;color:var(--butter-ink)">Se declara en el formulario 104 el próximo mes.</p>
+        <div class="er num" style="font-size:14px">
+          <div class="ln"><span>IVA cobrado en ventas</span><span>${money(ivaV)}</span></div>
+          <div class="ln"><span>IVA pagado en compras</span><span>− ${money(ivaC)}</span></div>
+          <div class="ln h" style="border-bottom:0"><span>${ivaV>=ivaC?'A pagar':'Crédito a favor'}</span><span>${money(Math.abs(ivaV-ivaC))}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  bindChart();
+}
+
+/* ---------- gráfico de barras agrupadas: ingresos vs egresos ---------- */
+function chartSVG(){
+  const ms = lastMonths(6), data = ms.map(m => ({m, ...flujoMes(m)}));
+  const small = window.innerWidth < 600;
+  const W = small ? 340 : 640, H = small ? 230 : 260, pl = 48, pr = 8, pt = 10, pb = 28, iw = W-pl-pr, ih = H-pt-pb;
+  const max = Math.max(...data.flatMap(d=>[d.ing,d.egr]), 1);
+  const step = niceStep(max/4), top = Math.ceil(max/step)*step;
+  const y = v => pt + ih - v/top*ih;
+  const gw = iw/data.length, bw = Math.min(26, gw*.28), gap = 2;
+  let g = '';
+  for(let v=0; v<=top+1e-6; v+=step){
+    g += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'var(--axis)':'var(--grid)'}" stroke-width="1"/>`;
+    g += `<text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--text-2)">${v>=1000?'$'+(v/1000).toLocaleString('es-EC')+' mil':'$'+v}</text>`;
+  }
+  const bar = (x, v, col) => { const h = Math.max(0, ih - (y(v)-pt)); const r = Math.min(4, h);
+    return `<path class="bar" d="M${x},${pt+ih} V${pt+ih-h+r} Q${x},${pt+ih-h} ${x+r},${pt+ih-h} H${x+bw-r} Q${x+bw},${pt+ih-h} ${x+bw},${pt+ih-h+r} V${pt+ih} Z" fill="${col}"/>`; };
+  data.forEach((d,i) => {
+    const cx = pl + gw*i + gw/2, x1 = cx - bw - gap/2, x2 = cx + gap/2;
+    g += `<g class="grp" data-i="${i}">${bar(x1, d.ing, 'var(--ing)')}${bar(x2, d.egr, 'var(--egr)')}
+      <rect class="hit" x="${pl+gw*i}" y="${pt}" width="${gw}" height="${ih}"/></g>`;
+    g += `<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--text-2)">${MES3[+d.m.slice(5)-1]}</text>`;
+  });
+  window.__chart = {data, W, gw, pl};
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos y egresos de caja y bancos de los últimos seis meses">${g}</svg>`;
+}
+function bindChart(){
+  const wrap = $('#chart'), tip = $('#tip'); if(!wrap) return;
+  wrap.querySelectorAll('.grp').forEach(gr => {
+    gr.addEventListener('mousemove', e => {
+      const d = window.__chart.data[+gr.dataset.i], box = wrap.getBoundingClientRect();
+      tip.innerHTML = `<b>${mesLargo(d.m)[0].toUpperCase()+mesLargo(d.m).slice(1)}</b><div><span>● Ingresos</span><span class="num">${money0(d.ing)}</span></div><div><span>● Egresos</span><span class="num">${money0(d.egr)}</span></div><div style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>Diferencia</span><span class="num">${money0(d.ing-d.egr)}</span></div>`;
+      tip.querySelectorAll('div span:first-child')[0].style.color = 'var(--ing)';
+      tip.querySelectorAll('div span:first-child')[1].style.color = 'var(--egr)';
+      let x = e.clientX - box.left + 14; if(x + 190 > box.width) x = e.clientX - box.left - 200;
+      tip.style.left = x + 'px'; tip.style.top = Math.max(0, e.clientY - box.top - 40) + 'px'; tip.classList.add('on');
+      wrap.querySelectorAll('.grp').forEach(o => o.style.opacity = o === gr ? 1 : .45);
+    });
+    gr.addEventListener('mouseleave', () => { tip.classList.remove('on'); wrap.querySelectorAll('.grp').forEach(o => o.style.opacity = 1); });
+  });
+}
+
+/* =====================================================================
+   Ventas
+   ===================================================================== */
+function vVentas(){
+  const list = S.facturas.slice().reverse().filter(f => fFiltro==='todas' || estadoFactura(f)===fFiltro);
+  const lbl = {todas:'Todas', pendiente:'Pendientes', vencida:'Vencidas', pagada:'Pagadas'};
+  $('#app').innerHTML = `
+  <div class="page-h"><div><h1>Ventas</h1><p class="muted">Cada factura registra su asiento contable sola.</p></div>
+    <button class="btn primary" onclick="openFactura()">Nueva factura</button></div>
+  <div class="seg" style="margin-bottom:14px">${Object.entries(lbl).map(([k,n])=>`<button class="${fFiltro===k?'on':''}" onclick="fFiltro='${k}';render()">${n}</button>`).join('')}</div>
+  <div class="card block"><div class="tbl-wrap"><table class="tbl num">
+    <thead><tr><th>Factura</th><th>Fecha</th><th>Cliente</th><th class="r">Total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${list.map(f => { const st = estadoFactura(f); return `<tr>
+      <td>${f.num}</td><td class="c">${fmtDate(f.fecha)}</td><td>${esc(f.cli)}</td><td class="r" style="font-weight:600">${money(f.total)}</td>
+      <td><span class="pill-st st-${st}">${st[0].toUpperCase()+st.slice(1)}</span></td>
+      <td class="r" style="white-space:nowrap"><button class="btn sm outline" onclick="openRide('${f.id}')">Ver</button> ${st!=='pagada'?`<button class="btn sm soft" onclick="openCobro('${f.id}')">Cobrar</button>`:''}</td></tr>`; }).join('') || `<tr><td colspan="6" class="empty">No hay facturas en este estado.</td></tr>`}</tbody>
+  </table></div></div>`;
+}
+
+/* =====================================================================
+   Gastos
+   ===================================================================== */
+function vGastos(){
+  const mes = mesSel || ym(todayISO());
+  const list = S.gastos.filter(g => ym(g.fecha) === mes).slice().reverse();
+  const tot = list.reduce((s,g)=>s+g.total,0);
+  $('#app').innerHTML = `
+  <div class="page-h"><div><h1>Gastos</h1><p class="muted">Compras y pagos del negocio, con su IVA.</p></div>
+    <div class="row"><select class="in month-sel" onchange="mesSel=this.value;render()">${monthOptions(mes)}</select><button class="btn primary" onclick="openGasto()">Registrar gasto</button></div></div>
+  <div class="card block"><div class="tbl-wrap"><table class="tbl num">
+    <thead><tr><th>Fecha</th><th>Proveedor y concepto</th><th>Categoría</th><th>Pago</th><th class="r">Subtotal</th><th class="r">IVA</th><th class="r">Total</th></tr></thead>
+    <tbody>${list.map(g => `<tr><td class="c">${fmtDate(g.fecha)}</td><td><strong>${esc(g.prov)}</strong><div class="small muted">${esc(g.concepto)}</div></td>
+      <td>${CATS_G.find(c=>c.id===g.cat).n}</td><td class="c">${PAGOS[g.pago].n}</td><td class="r">${money(g.sub)}</td><td class="r">${g.iva?money(g.iva):'—'}</td><td class="r" style="font-weight:600">${money(g.total)}</td></tr>`).join('')}
+      <tr class="tot"><td colspan="6">Total de ${mesLargo(mes)}</td><td class="r">${money(tot)}</td></tr></tbody>
+  </table></div></div>`;
+}
+
+/* =====================================================================
+   Libro diario
+   ===================================================================== */
+function vDiario(){
+  const mes = mesSel || ym(todayISO());
+  const list = S.asientos.filter(a => ym(a.fecha) === mes).slice().reverse();
+  let td = 0, th = 0; list.forEach(a => a.lines.forEach(l => { td += l.d; th += l.h; }));
+  $('#app').innerHTML = `
+  <div class="page-h"><div><h1>Libro diario</h1><p class="muted">Partida doble: en cada asiento el debe suma igual que el haber.</p></div>
+    <div class="row"><select class="in month-sel" onchange="mesSel=this.value;render()">${monthOptions(mes)}</select><button class="btn outline" onclick="openManual()">Asiento manual</button></div></div>
+  <div class="card block" style="margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <span>${list.length} asientos en ${mesLargo(mes)}</span>
+    <span class="num">Debe ${money(td)} · Haber ${money(th)} ${Math.abs(td-th)<0.01?'<span class="ok-tag">✓ Cuadrado</span>':'<span style="color:var(--bad)">Descuadrado</span>'}</span>
+  </div>
+  <div class="card block">${list.map(a => {
+    const d = a.lines.reduce((s,l)=>s+l.d,0), h = a.lines.reduce((s,l)=>s+l.h,0);
+    return `<div class="asiento"><div class="hd"><b>Asiento ${a.n} · ${esc(a.glosa)}</b><span class="tiny">${fmtDate(a.fecha)}</span></div>
+      <div class="tbl-wrap"><table class="tbl num"><thead><tr><th>Código</th><th>Cuenta</th><th class="r">Debe</th><th class="r">Haber</th></tr></thead><tbody>
+      ${a.lines.map(l => `<tr><td class="c">${l.c}</td><td class="${l.h?'ind':''}">${CN[l.c]}</td><td class="r">${l.d?money(l.d):''}</td><td class="r">${l.h?money(l.h):''}</td></tr>`).join('')}
+      <tr class="tot"><td></td><td>Sumas iguales</td><td class="r">${money(d)}</td><td class="r">${money(h)}</td></tr></tbody></table></div></div>`; }).join('') || '<div class="empty">No hay asientos en este mes.</div>'}</div>`;
+}
+
+/* =====================================================================
+   Reportes
+   ===================================================================== */
+function vReportes(){
+  const mes = mesSel || ym(todayISO());
+  let body = '';
+  if(repTab === 'er'){
+    const f = a => ym(a.fecha) === mes;
+    const r = resultadoMes(mes);
+    const g = CUENTAS.filter(([c,,l]) => l && c.startsWith('5.2')).map(([c,n]) => [n, saldo(c, f)]);
+    body = `<div class="er num">
+      <div class="ln h"><span>Ventas netas</span><span>${money(r.ventas)}</span></div>
+      <div class="ln"><span>(−) Costo de ventas</span><span>${money(r.costo)}</span></div>
+      <div class="ln h"><span>Utilidad bruta</span><span>${money(r.ventas-r.costo)}</span></div>
+      <div class="ln" style="color:var(--text-2)"><span>(−) Gastos de operación</span><span></span></div>
+      ${g.map(([n,v]) => `<div class="ln sub"><span>${n}</span><span>${money(v)}</span></div>`).join('')}
+      <div class="ln"><span>Total de gastos</span><span>${money(r.gastos)}</span></div>
+      <div class="ln big"><span>Utilidad del ejercicio</span><span style="color:${r.utilidad<0?'var(--bad)':'var(--text)'}">${money(r.utilidad)}</span></div>
+      <p class="tiny" style="margin-top:10px">Antes de la participación de trabajadores (15%) y del impuesto a la renta.</p></div>`;
+  }
+  if(repTab === 'bc'){
+    const m = movs(); let sd = 0, sh = 0, ad = 0, ah = 0;
+    const rows = CUENTAS.filter(([c,,l]) => l && m[c]).map(([c,n]) => {
+      const d = r2(m[c].d), h = r2(m[c].h), deu = d > h ? r2(d-h) : 0, acr = h > d ? r2(h-d) : 0;
+      sd += d; sh += h; ad += deu; ah += acr;
+      return `<tr><td class="c">${c}</td><td>${n}</td><td class="r">${money(d)}</td><td class="r">${money(h)}</td><td class="r">${deu?money(deu):''}</td><td class="r">${acr?money(acr):''}</td></tr>`;
+    }).join('');
+    body = `<div class="tbl-wrap"><table class="tbl num"><thead><tr><th>Código</th><th>Cuenta</th><th class="r">Debe</th><th class="r">Haber</th><th class="r">Saldo deudor</th><th class="r">Saldo acreedor</th></tr></thead>
+      <tbody>${rows}<tr class="tot"><td></td><td>Totales ${Math.abs(sd-sh)<0.01 && Math.abs(ad-ah)<0.01 ? '<span class="ok-tag">✓ Cuadra</span>' : ''}</td><td class="r">${money(sd)}</td><td class="r">${money(sh)}</td><td class="r">${money(ad)}</td><td class="r">${money(ah)}</td></tr></tbody></table></div>
+      <p class="tiny" style="margin-top:10px">Acumulado desde la apertura hasta hoy.</p>`;
+  }
+  if(repTab === 'iva'){
+    const f = a => ym(a.fecha) === mes && a.ref !== 'IVA';
+    const ventas = S.facturas.filter(x => ym(x.fecha) === mes), compras = S.gastos.filter(x => ym(x.fecha) === mes && x.iva);
+    const bv = ventas.reduce((s,x)=>s+x.sub,0), iv = saldo('2.1.02', f), bc = compras.reduce((s,x)=>s+x.sub,0), ic = saldo('1.1.04', f);
+    const dec = S.asientos.find(a => a.ref === 'IVA' && a.glosa.includes(mesLargo(mes)));
+    body = `<div class="er num">
+      <div class="ln h"><span>Ventas gravadas con 15% (${ventas.length} facturas)</span><span>${money(bv)}</span></div>
+      <div class="ln sub"><span>IVA generado en ventas</span><span>${money(iv)}</span></div>
+      <div class="ln h"><span>Compras gravadas con 15% (${compras.length} comprobantes)</span><span>${money(bc)}</span></div>
+      <div class="ln sub"><span>IVA pagado en compras (crédito tributario)</span><span>${money(ic)}</span></div>
+      <div class="ln big"><span>${iv>=ic?'IVA a pagar':'Crédito tributario para el próximo mes'}</span><span>${money(Math.abs(iv-ic))}</span></div>
+      <p class="tiny" style="margin-top:10px">${dec ? `Declarado y pagado el ${fmtDate(dec.fecha)} (asiento ${dec.n}).` : 'Pendiente de declarar en el formulario 104.'} Resumen orientativo: no reemplaza la declaración ni las retenciones.</p></div>`;
+  }
+  $('#app').innerHTML = `
+  <div class="page-h"><div><h1>Reportes</h1><p class="muted">Salen solos del libro diario. Sin hojas de cálculo.</p></div>
+    ${repTab!=='bc' ? `<select class="in month-sel" onchange="mesSel=this.value;render()">${monthOptions(mes)}</select>` : ''}</div>
+  <div class="seg" style="margin-bottom:14px">
+    <button class="${repTab==='er'?'on':''}" onclick="repTab='er';render()">Estado de resultados</button>
+    <button class="${repTab==='bc'?'on':''}" onclick="repTab='bc';render()">Balance de comprobación</button>
+    <button class="${repTab==='iva'?'on':''}" onclick="repTab='iva';render()">IVA del mes</button>
+  </div>
+  <div class="card block">
+    <h3 style="margin-bottom:14px">${{er:'Estado de resultados de '+mesLargo(mes), bc:'Balance de comprobación al '+fmtDate(todayISO()), iva:'Resumen de IVA de '+mesLargo(mes)}[repTab]}</h3>
+    ${body}
+  </div>`;
+}
+
+/* =====================================================================
+   Hojas: factura, RIDE, cobro, gasto, asiento manual
+   ===================================================================== */
+function sheet(title, body, wide){
+  $('#layer').innerHTML = `<div class="veil" onclick="if(event.target===this)closeSheet()"><div class="sheet ${wide?'wide':''}" role="dialog" aria-modal="true">
+    <div class="sheet-h"><h2>${title}</h2><button class="x" onclick="closeSheet()" aria-label="Cerrar">×</button></div><div class="sheet-b" id="sb">${body}</div></div></div>`;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){ $('#layer').innerHTML = ''; document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
+const asientoPreview = lines => `<div class="preview"><div class="t">Así se registra en el libro diario</div><table class="num">
+  ${lines.filter(l=>l.d||l.h).map(l=>`<tr><td style="${l.h?'padding-left:24px':''}">${CN[l.c]}</td><td class="r">${l.d?money(l.d):''}</td><td class="r" style="width:90px">${l.h?money(l.h):''}</td></tr>`).join('')}</table></div>`;
+
+/* ---------- nueva factura ---------- */
+let fx = null;
+function acceptedQuotes(){
+  try { const c = JSON.parse(localStorage.getItem('metricaec-cotizador-v2')); if(!c) return [];
+    return c.quotes.filter(q => q.status==='aceptada' && !S.facturas.some(f => f.cot === q.num)).map(q => ({q, cli:(c.clients.find(x=>x.id===q.cli)||{}).rs || 'Consumidor final'}));
+  } catch(e){ return []; }
+}
+function openFactura(fromCot){
+  fx = {cli:'', items:[], cot:''};
+  if(fromCot) importQuote(fromCot, true);
+  drawFactura();
+}
+function importQuote(num, silent){
+  const aq = acceptedQuotes().find(x => x.q.num === num); if(!aq) return;
+  fx.cli = aq.cli; fx.cot = num;
+  fx.items = aq.q.lines.map(l => ({n:l.name, qty:l.qty, p:r2(l.price*(1-(l.disc||0)/100)), cr:l.type==='medida'?.55:.58}));
+  if(!silent) drawFactura();
+}
+function drawFactura(){
+  const sub = r2(fx.items.reduce((s,i)=>s+i.qty*i.p,0)), iva = r2(sub*IVA), aq = acceptedQuotes();
+  sheet('Nueva factura', `
+    ${aq.length && !fx.cot ? `<div style="margin-bottom:14px"><div class="small muted" style="margin-bottom:6px">Cotizaciones aceptadas en el cotizador, listas para facturar:</div>
+      ${aq.slice(0,3).map(x=>`<div class="imp"><span><strong>${esc(x.q.num)}</strong> · ${esc(x.cli)}</span><button class="btn sm primary" onclick="importQuote('${x.q.num}')">Facturar esta</button></div>`).join('')}</div>` : ''}
+    ${fx.cot ? `<div class="imp"><span>Viene de la cotización <strong>${esc(fx.cot)}</strong> del cotizador.</span></div>` : ''}
+    <div class="grid2">
+      <div><label class="f" for="fx-cli">Cliente</label><input class="in" id="fx-cli" list="cl-list" value="${esc(fx.cli)}" placeholder="Nombre o razón social" oninput="fx.cli=this.value"><datalist id="cl-list">${CLIENTES.map(c=>`<option value="${esc(c)}">`).join('')}<option value="Consumidor final"></datalist></div>
+      <div><label class="f">Fecha de emisión</label><input class="in" value="${fmtDate(todayISO())}" disabled></div>
+    </div>
+    <label class="f" style="margin-top:16px">Agregar producto</label>
+    <div class="row"><select class="in grow" id="fx-p" style="flex:1;min-width:200px">${PRODUCTS.map(p=>`<option value="${p.id}">${esc(p.n)} · ${money0(p.p)}</option>`).join('')}</select>
+      <input class="in num" id="fx-q" type="number" min="1" value="1" style="width:80px"><button class="btn soft" onclick="fxAdd()">Agregar</button></div>
+    <div class="items" style="margin-top:10px">${fx.items.map((i,k)=>`<div class="it"><span>${esc(i.n)}</span><span class="num r">× ${i.qty}</span><span class="num r">${money(i.qty*i.p)}</span><button onclick="fx.items.splice(${k},1);drawFactura()" aria-label="Quitar">×</button></div>`).join('') || '<p class="muted small">Todavía no hay productos.</p>'}</div>
+    <div class="er num" style="margin:12px 0 0 auto;max-width:280px;font-size:14px">
+      <div class="ln"><span>Subtotal 15%</span><span>${money(sub)}</span></div><div class="ln"><span>IVA 15%</span><span>${money(iva)}</span></div>
+      <div class="ln h" style="border-bottom:0"><span>Total</span><span>${money(sub+iva)}</span></div></div>
+    ${sub ? asientoPreview([{c:'1.1.03',d:sub+iva},{c:'4.1.01',h:sub},{c:'2.1.02',h:iva}]) : ''}
+    <button class="btn primary lg" style="width:100%;margin-top:16px" onclick="fxEmit()" ${fx.items.length?'':'disabled'}>Emitir factura</button>
+    <p class="tiny" style="text-align:center;margin:8px 0 0">Demo: se genera en el ambiente de pruebas, sin enviarse al SRI.</p>`, true);
+}
+function fxAdd(){ const p = PRODUCTS.find(x=>x.id===$('#fx-p').value), q = Math.max(1, +$('#fx-q').value||1);
+  fx.cli = $('#fx-cli').value; fx.items.push({n:p.n, qty:q, p:p.p, cr:p.c==='serv'?.2:.58}); drawFactura(); }
+function fxEmit(){
+  fx.cli = ($('#fx-cli').value || '').trim() || 'Consumidor final';
+  const f = emitirFactura({id:uid(), fecha:todayISO(), cli:fx.cli, items:fx.items, cot:fx.cot});
+  save(); renderTabs(); render(); openRide(f.id); toast(`Factura ${f.num} emitida`);
+}
+
+/* ---------- RIDE ---------- */
+function barcode(clave){
+  let x = 0, s = '';
+  for(const ch of clave){ const v = +ch; for(let k=0;k<3;k++){ const w = 1 + ((v + k) % 3); if((v+k)%2===0) s += `<rect x="${x}" y="0" width="${w}" height="40"/>`; x += w; } x += 1; }
+  return `<svg class="bars" viewBox="0 0 ${x} 40" preserveAspectRatio="none" fill="#1d1d1f">${s}</svg>`;
+}
+function rideHTML(f){
+  const [y,m,d] = f.fecha.split('-');
+  return `<div class="ride">
+    <div class="warn">DOCUMENTO DE DEMOSTRACIÓN · AMBIENTE DE PRUEBAS · SIN VALIDEZ TRIBUTARIA</div>
+    <div class="top">
+      <div class="bx"><h4>${esc(getBrand().custom ? getBrand().name : EMISOR.rs)}</h4>
+        <div class="k">Dirección matriz</div>${EMISOR.dir}<div class="k">Obligado a llevar contabilidad</div>SÍ</div>
+      <div class="bx"><div class="k" style="margin-top:0">RUC</div><strong>${EMISOR.ruc}</strong> <span class="tiny">(ficticio)</span>
+        <h4 style="margin:6px 0 0">FACTURA</h4><div>No. ${f.num}</div>
+        <div class="k">Número de autorización y clave de acceso</div><div class="clave">${f.clave}</div>${barcode(f.clave)}
+        <div class="k">Ambiente</div>PRUEBAS · Emisión normal</div>
+    </div>
+    <div class="bx" style="margin-bottom:6px"><div class="row" style="justify-content:space-between"><span><span class="k" style="display:inline">Razón social:</span> ${esc(f.cli)}</span><span><span class="k" style="display:inline">Fecha de emisión:</span> ${d}/${m}/${y}</span></div></div>
+    <table class="num"><thead><tr><th>Cant.</th><th>Descripción</th><th style="text-align:right">P. unitario</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody>${f.items.map(i=>`<tr><td>${i.qty}</td><td>${esc(i.n)}</td><td style="text-align:right">${money(i.p)}</td><td style="text-align:right">${money(i.qty*i.p)}</td></tr>`).join('')}</tbody></table>
+    <div class="tt num"><div><span>Subtotal 15%</span><span>${money(f.sub)}</span></div><div><span>Subtotal 0%</span><span>$0.00</span></div><div><span>IVA 15%</span><span>${money(f.iva)}</span></div><div class="big"><span>Valor total</span><span>${money(f.total)}</span></div></div>
+    <p class="tiny" style="margin-top:12px">Programa contable de ejemplo desarrollado por John Navarro.</p>
+  </div>`;
+}
+function openRide(id){
+  const f = S.facturas.find(x=>x.id===id);
+  sheet(`Factura ${f.num}`, rideHTML(f) + `<div class="row" style="margin-top:16px;justify-content:flex-end">
+    ${estadoFactura(f)!=='pagada' ? `<button class="btn soft" onclick="openCobro('${f.id}')">Registrar cobro</button>` : `<span class="pill-st st-pagada">Cobrada el ${fmtDate(f.pago)}</span>`}
+    <button class="btn primary" onclick="printRide('${f.id}')">Descargar PDF</button></div>`, true);
+}
+function printRide(id){ $('#doc').innerHTML = rideHTML(S.facturas.find(x=>x.id===id)); setTimeout(()=>window.print(), 120); }
+
+/* ---------- cobro ---------- */
+function openCobro(id){
+  const f = S.facturas.find(x=>x.id===id);
+  sheet('Registrar cobro', `
+    <p style="margin:0 0 14px"><strong>${esc(f.cli)}</strong> pagó la factura <span class="num">${f.num}</span> por <strong class="num">${money(f.total)}</strong>.</p>
+    <label class="f">¿Cómo pagó?</label>
+    <div class="seg" id="cb-f"><button class="on" data-v="banco" onclick="cbSet(this)">Transferencia</button><button data-v="caja" onclick="cbSet(this)">Efectivo</button></div>
+    <div id="cb-prev">${asientoPreview([{c:'1.1.02',d:f.total},{c:'1.1.03',h:f.total}])}</div>
+    <button class="btn primary lg" style="width:100%;margin-top:16px" onclick="cbOk('${f.id}')">Registrar cobro</button>`);
+}
+function cbSet(b){ $$('#cb-f button').forEach(x=>x.classList.toggle('on', x===b)); const f = S.facturas.find(x=>x.num===$('#sb .num').textContent);
+  $('#cb-prev').innerHTML = asientoPreview([{c:PAGOS[b.dataset.v].c,d:f.total},{c:'1.1.03',h:f.total}]); }
+function cbOk(id){ const f = S.facturas.find(x=>x.id===id); cobrar(f, todayISO(), $('#cb-f .on').dataset.v); save(); closeSheet(); renderTabs(); render(); toast('Cobro registrado'); }
+
+/* ---------- gasto ---------- */
+function openGasto(){
+  sheet('Registrar gasto', `
+    <div class="grid2">
+      <div><label class="f" for="g-prov">Proveedor</label><input class="in" id="g-prov" placeholder="Ej. Ferretería Kywi" oninput="gPrev()"></div>
+      <div><label class="f" for="g-con">Concepto</label><input class="in" id="g-con" placeholder="Ej. Tornillos y pernos" oninput="gPrev()"></div>
+      <div><label class="f" for="g-cat">Categoría</label><select class="in" id="g-cat" onchange="gCat()">${CATS_G.map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select></div>
+      <div><label class="f" for="g-sub">Valor sin IVA</label><input class="in num" id="g-sub" type="number" min="0" step="0.01" placeholder="0.00" oninput="gPrev()"></div>
+      <div><label class="f" for="g-pago">Forma de pago</label><select class="in" id="g-pago" onchange="gPrev()">${Object.entries(PAGOS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('')}</select></div>
+      <label class="ex-row" style="display:flex;align-items:center;gap:12px;padding-top:22px"><span class="switch"><input type="checkbox" id="g-iva" checked onchange="gPrev()"><span></span></span><span>Tiene IVA 15%</span></label>
+    </div>
+    <div id="g-prev"></div>
+    <button class="btn primary lg" style="width:100%;margin-top:16px" onclick="gOk()">Guardar gasto</button>`);
+  gCat();
+}
+function gRead(){ const sub = Math.max(0, +$('#g-sub').value||0), conIva = $('#g-iva').checked; return {cat:$('#g-cat').value, sub:r2(sub), conIva, iva:conIva?r2(sub*IVA):0, total:r2(sub*(conIva?1+IVA:1)), pago:$('#g-pago').value}; }
+function gCat(){ $('#g-iva').checked = CATS_G.find(c=>c.id===$('#g-cat').value).iva; gPrev(); }
+function gPrev(){ const g = gRead(); $('#g-prev').innerHTML = g.sub ? asientoPreview(gastoLines(g)) : ''; }
+function gOk(){
+  const g = gRead(); if(!g.sub){ toast('Escriba el valor'); return; }
+  registrarGasto({id:uid(), fecha:todayISO(), prov:$('#g-prov').value.trim()||'Proveedor', concepto:$('#g-con').value.trim()||'Sin detalle', ...g});
+  save(); closeSheet(); render(); toast('Gasto registrado');
+}
+
+/* ---------- asiento manual ---------- */
+let ml = [];
+function openManual(){ ml = [{c:'5.2.06',d:'',h:''},{c:'1.1.01',d:'',h:''}]; drawManual(''); }
+function drawManual(glosa){
+  const td = ml.reduce((s,l)=>s+(+l.d||0),0), th = ml.reduce((s,l)=>s+(+l.h||0),0), ok = td > 0 && Math.abs(td-th) < 0.005;
+  const opts = sel => CUENTAS.map(([c,n,l]) => l ? `<option value="${c}" ${c===sel?'selected':''}>${c} ${n}</option>` : `<optgroup label="${n}"></optgroup>`).join('');
+  sheet('Asiento manual', `
+    <label class="f" for="m-gl">Descripción (glosa)</label><input class="in" id="m-gl" value="${esc(glosa)}" placeholder="Ej. Compra de suministros de oficina">
+    <div class="mline small muted" style="margin:16px 0 4px"><span>Cuenta</span><span class="r">Debe</span><span class="r">Haber</span><span></span></div>
+    ${ml.map((l,i)=>`<div class="mline"><select class="in" onchange="ml[${i}].c=this.value">${opts(l.c)}</select>
+      <input class="in num r" type="number" min="0" step="0.01" value="${l.d}" placeholder="0.00" onchange="ml[${i}].d=this.value;if(+this.value)ml[${i}].h='';drawManual($('#m-gl').value)">
+      <input class="in num r" type="number" min="0" step="0.01" value="${l.h}" placeholder="0.00" onchange="ml[${i}].h=this.value;if(+this.value)ml[${i}].d='';drawManual($('#m-gl').value)">
+      <button onclick="ml.splice(${i},1);drawManual($('#m-gl').value)" aria-label="Quitar" ${ml.length<=2?'disabled':''}>×</button></div>`).join('')}
+    <button class="btn sm outline" onclick="ml.push({c:'1.1.02',d:'',h:''});drawManual($('#m-gl').value)">+ Agregar línea</button>
+    <div class="row num" style="justify-content:space-between;margin-top:14px;padding:12px 14px;border-radius:12px;background:${ok?'var(--mint)':'var(--surface-2)'}">
+      <span>Debe ${money(td)} · Haber ${money(th)}</span><span style="font-weight:600;color:${ok?'var(--mint-ink)':'var(--text-2)'}">${ok?'✓ Cuadra':td||th?'Diferencia '+money(Math.abs(td-th)):'Escriba los valores'}</span></div>
+    <button class="btn primary lg" style="width:100%;margin-top:16px" onclick="mOk()" ${ok?'':'disabled'}>Guardar asiento</button>`);
+}
+function mOk(){
+  asiento(todayISO(), $('#m-gl').value.trim() || 'Asiento manual', ml.map(l=>({c:l.c, d:+l.d||0, h:+l.h||0})), 'M');
+  save(); closeSheet(); mesSel = ym(todayISO()); go('diario'); toast('Asiento guardado');
+}
+
+/* ---------- inicio ---------- */
+load();
+applyBrand();
+renderTabs();
+const cotParam = new URLSearchParams(location.search).get('facturar');
+if(cotParam){ go('ventas'); openFactura(cotParam); history.replaceState(null,'',location.pathname); }
+else render();
+demoChrome('contable');
+</script>
+</body>
+</html>

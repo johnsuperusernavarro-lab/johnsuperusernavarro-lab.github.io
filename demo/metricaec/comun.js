@@ -225,13 +225,13 @@ function idCheck(raw){
    ===================================================================== */
 const PORTAFOLIO = '../../index.html';
 function demoChrome(page){
-  const isSite = page === 'sitio';
+  const isSite = page === 'sitio', isCont = page === 'contable';
   const pill = document.createElement('div');
   pill.className = 'demo-pill';
   pill.setAttribute('role','note');
   pill.innerHTML = `
     <span class="dot">DEMO</span>
-    <span class="txt">${isSite ? 'Sitio de ejemplo · empresa ficticia' : 'Cotizador de ejemplo · datos de prueba'}</span>
+    <span class="txt">${isSite ? 'Sitio de ejemplo · empresa ficticia' : isCont ? 'Programa contable de ejemplo · datos de prueba' : 'Cotizador de ejemplo · datos de prueba'}</span>
     ${isSite ? `<button class="opt-b" onclick="openBrand()">Pruébalo con tu negocio</button>`
              : `<a class="opt-b" href="index.html">Ver el sitio de ejemplo</a>`}
     <a class="home" href="${PORTAFOLIO}">← Portafolio de John</a>`;
@@ -244,9 +244,11 @@ function demoChrome(page){
   v.className = 'veil';
   v.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wl-t"><div class="welcome">
     <span class="badge-demo">● Estás viendo una demo</span>
-    <h2 id="wl-t">${isSite ? 'MétricaEC no existe.' : 'Así trabaja el vendedor.'}</h2>
+    <h2 id="wl-t">${isSite ? 'MétricaEC no existe.' : isCont ? 'Así se lleva la administración.' : 'Así trabaja el vendedor.'}</h2>
     <p>${isSite
       ? 'Es una empresa de balanzas inventada. John Navarro le hizo este sitio para mostrarte cómo podría verse el de tu negocio. Todo funciona: navégalo como si fueras su cliente.'
+      : isCont
+      ? 'Este es un programa a medida para MétricaEC, una empresa inventada. Facturas, cobros y gastos generan sus asientos contables solos, y los reportes salen al instante. Los datos son de prueba y las facturas no se envían al SRI: puedes tocar todo.'
       : 'Este es el programa interno de MétricaEC, una empresa inventada. Con él se arma una cotización en minutos, se envía por WhatsApp y se le da seguimiento. Los clientes y los precios son de prueba: puedes tocar todo.'}</p>
     <div class="acts">
       <button class="btn primary lg" data-close>Explorar la demo</button>
